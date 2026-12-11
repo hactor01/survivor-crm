@@ -130,6 +130,8 @@ describe.skipIf(!url)("teklifler (veritabanı)", () => {
     const body = sent[0].body as { data: { attributes: Record<string, unknown>; relationships: { contact: { data: { id: string } }; details: { data: { attributes: Record<string, unknown>; relationships?: unknown }[] } } } };
     expect(body.data.attributes).toMatchObject({ currency: "USD", exchange_rate: 42.5, issue_date: "2026-12-11", due_date: "2026-12-26" });
     expect(body.data.relationships.contact.data.id).toBe("555");
+    expect(body.data.attributes).not.toHaveProperty("order_no"); // numara Paraşüt'e bırakılır
+    expect(body.data.attributes.description).toBe("Sistem destek");
     expect(body.data.relationships.details.data[0]).toMatchObject({ attributes: { quantity: 12, unit_price: 15000, vat_rate: 20 }, relationships: { product: { data: { id: "77" } } } });
     expect(body.data.relationships.details.data[1].attributes).toMatchObject({ discount_type: "percentage", discount_value: 10 });
     expect(await db.quote.findUnique({ where: { id: q.id } })).toMatchObject({ parasutSalesOfferId: "3001", syncStatus: "SYNCED" });

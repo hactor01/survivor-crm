@@ -32,12 +32,12 @@ export function quoteToOfferPayload(q: QuoteForOffer, contactId: string) {
       ...(q.parasutSalesOfferId ? { id: q.parasutSalesOfferId } : {}),
       type: "sales_offers",
       attributes: {
-        description: `${q.number} - ${q.title}`.slice(0, 250),
+        // Numara Paraşüt'ün kendi numaralandırmasına bırakılır; CRM numarası Paraşüt'e yazılmaz.
+        description: q.title.slice(0, 250),
         issue_date: day(q.issueDate),
         due_date: day(q.validUntil),
         currency: q.currency,
         ...(q.currency !== "TRL" && q.exchangeRate ? { exchange_rate: n(q.exchangeRate) } : {}),
-        order_no: `${q.number}${q.currentRevision > 1 ? ` R${q.currentRevision}` : ""}`,
         content: q.notes ?? undefined,
         contact_type: c.type === "COMPANY" ? "company" : "person",
         tax_number: c.taxNumber ?? undefined,

@@ -164,7 +164,8 @@ export default async function QuoteDetail(props: PageProps<"/teklifler/[id]">) {
           <section className="card space-y-2 text-sm">
             <h2 className="font-semibold">Paraşüt</h2>
             <SyncBadge status={q.syncStatus} />
-            <p>Paraşüt teklif no: {q.parasutSalesOfferId ?? "—"}</p>
+            <p>Paraşüt kaydı: {q.parasutSalesOfferId ? `#${q.parasutSalesOfferId}` : "—"}</p>
+            <p className="text-xs text-zinc-500">Paraşüt&apos;teki teklif numarasını Paraşüt kendisi verir; CRM numarası (TKL) Paraşüt&apos;e yazılmaz.</p>
             <p>Son senkron: {q.lastSyncedAt ? formatDateTime(q.lastSyncedAt) : "—"}</p>
             {q.lastSyncError && <p className="text-xs text-red-700">{q.lastSyncError}</p>}
             {!env().PARASUT_WRITES_ENABLED && <p className="text-xs text-amber-700">Paraşüt&apos;e yazma kapalı: teklif Paraşüt&apos;e kopyalanmaz.</p>}
