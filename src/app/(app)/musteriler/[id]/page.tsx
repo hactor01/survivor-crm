@@ -45,6 +45,12 @@ export default async function CustomerDetail(props: PageProps<"/musteriler/[id]"
         description={[c.type === "COMPANY" ? "Firma" : "Şahıs", c.archivedAt ? "Arşivde" : null].filter(Boolean).join(" · ")}
         actions={
           <>
+            {can(user, "quotes.write") && !c.anonymizedAt && !c.archivedAt && (
+              <Link href={`/teklifler/yeni?musteri=${c.id}`} className="btn-secondary">Teklif hazırla</Link>
+            )}
+            {(can(user, "quotes.read.all") || can(user, "quotes.read.own")) && (
+              <Link href={`/teklifler?q=${encodeURIComponent(c.title)}`} className="btn-secondary">Teklifleri</Link>
+            )}
             {canEdit && <Link href={`/musteriler/${c.id}/duzenle`} className="btn">Düzenle</Link>}
             {can(user, "customers.archive") && (
               <form action={archiveAction.bind(null, c.id, !c.archivedAt)}>

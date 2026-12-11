@@ -6,6 +6,8 @@ export const QUEUES = {
   importContacts: "parasut.contacts.import",
   tokenKeepalive: "parasut.token.keepalive",
   syncProducts: "parasut.products.sync",
+  pushOffer: "parasut.offer.push",
+  offerStatus: "parasut.offer.status",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -28,6 +30,8 @@ async function create(role: "web" | "worker") {
   await boss.createQueue(QUEUES.pullCustomer, { policy: "stately", ...RETRY });
   await boss.createQueue(QUEUES.importContacts, { policy: "stately", ...RETRY, retryLimit: 2 });
   await boss.createQueue(QUEUES.tokenKeepalive, { policy: "stately", ...RETRY });
+  await boss.createQueue(QUEUES.pushOffer, { policy: "stately", ...RETRY });
+  await boss.createQueue(QUEUES.offerStatus, { policy: "stately", ...RETRY });
   await boss.createQueue(QUEUES.syncProducts, { policy: "stately", ...RETRY, retryLimit: 2 });
   return boss;
 }

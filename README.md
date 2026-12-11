@@ -131,7 +131,7 @@ Notlar:
 
 1. ✅ Müşteriler + Paraşüt bağlantısı
 2. ✅ Ürün senkronu
-3. Teklifler (Paraşüt'e kopya, "Faturala" ile faturaya dönüşüm)
+3. 🔶 Teklifler (hazır; "Faturala" ve "Gönder" 5. adımda)
 4. Sözleşmeler
 5. Fatura aktarımı
 6. Geri okuma ve Dashboard
@@ -163,3 +163,23 @@ Notlar:
 3. Paraşüt'te bir ürünün fiyatını değiştirip tekrar güncelleyin: CRM'de yeni fiyat görünmelidir.
 4. Paraşüt'te bulunmayan ürünler (ör. örnek ürünler) silinmez, "Paraşüt'te bulunamadı" olarak işaretlenip arşive düşer.
 5. Otomatik güncelleme her gün 08:00, 13:00 ve 18:00'de çalışır. Her güncelleme 25 ürün başına 1 istek harcar.
+
+## Adım 3: Teklifler nasıl test edilir
+
+Teklif CRM'de doğar. "Gönderildi olarak işaretle" denince o sürüm dondurulur ve
+(yazma açıksa) Paraşüt'e teklif kopyası (`sales_offers`) olarak gönderilir.
+
+1. **Ayarlar > Şirket bilgileri**: unvan, adres, VKN, IBAN, logo ve varsayılan teklif koşullarını girin.
+2. **Teklifler > Yeni teklif** (ya da müşteri kartında **Teklif hazırla**): kalem ekleyin, ürün seçin, iskonto ve KDV
+   girin. Toplamlar anında hesaplanır. Dövizli teklifte kur Paraşüt'ten (TCMB satış) alınabilir ya da elle girilir.
+3. Kaydedince `TKL-YYYY-0001` numarası verilir. **PDF** ile teklif belgesini açın.
+4. **Gönderildi olarak işaretle**: sürüm donar, artık düzenlenemez. Değişiklik için **Yeni revizyon aç**;
+   eski sürümün PDF'i "Gönderilen sürümler" altında kalır.
+5. **Kabul edildi / Reddedildi** ile sonucu işleyin (Paraşüt'teki teklif durumu da güncellenir).
+6. **Sil**: onay penceresi çıkar. Paraşüt'te kopyası varsa onay penceresi bunu açıkça yazar ve yalnızca o teklif
+   kopyası silinir. Faturalanmış teklif silinemez, yalnızca arşivlenir. Paraşüt'e yazma kapalıyken
+   Paraşüt kopyası olan teklif silinmez.
+7. Satış rolü yalnızca kendi müşterilerine teklif hazırlar ve kendi tekliflerini görür.
+
+Test firmasında doğrulanacaklar: teklif kopyasının Paraşüt'te doğru göründüğü, revizyonda (PUT)
+kalemlerin çoğalmadan yenilendiği.

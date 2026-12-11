@@ -1,6 +1,7 @@
 import { ParasutError } from "@/lib/parasut/errors";
 import { importContacts, pullCustomer, pushCustomer } from "@/lib/parasut/contacts";
 import { syncProducts } from "@/lib/parasut/products";
+import { pushOfferStatus, pushQuoteOffer } from "@/lib/parasut/offers";
 import { getAccessToken, getConnection } from "@/lib/parasut/tokens";
 import { recordSyncError } from "@/lib/sync-errors";
 import type { PgBoss } from "pg-boss";
@@ -51,6 +52,26 @@ export async function registerWorkers(boss: PgBoss) {
           entityId: "contacts",
           message: err instanceof Error ? err.message : String(err),
         });
+        rethrowIfRetryable(err);
+      }
+    }
+  });
+
+  await boss.work<{ quoteId: string }>(QUEUES.pushOffer, async (jobs) => {
+    for (const job of jobs) {
+      try {
+        await pushQuoteOffer(job.data.quoteId, { jobId: job.id });
+      } catch (err) {
+        rethrowIfRetryable(err);
+      }
+    }
+  });
+
+  await boss.work<{ quoteId: string }>(QUEUES.offerStatus, async (jobs) => {
+    for (const job of jobs) {
+      try {
+        await pushOfferStatus(job.data.quoteId, { jobId: job.id });
+      } catch (err) {
         rethrowIfRetryable(err);
       }
     }

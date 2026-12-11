@@ -21,7 +21,7 @@ export type Document<A = Record<string, unknown>> = {
   meta?: { current_page?: number; total_pages?: number; total_count?: number; per_page?: number };
 };
 
-type Method = "GET" | "POST" | "PUT" | "PATCH";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 type RequestOptions = {
   query?: Record<string, string | number | undefined>;
@@ -30,6 +30,8 @@ type RequestOptions = {
   /** false: firma numarası olmadan /v4/... (yalnızca /me) */
   companyScoped?: boolean;
 };
+
+type InternalOptions = RequestOptions & { allowSalesOfferDelete?: boolean };
 
 let limiter: SlidingWindowLimiter | undefined;
 function getLimiter() {
@@ -74,6 +76,16 @@ export class ParasutClient {
     return this.request<Document<A>>("PATCH", path, { ...opts, body });
   }
 
+  /**
+   * TEK SİLME İSTİSNASI: kullanıcının onay penceresinde onayladığı, faturalanmamış bir teklifin
+   * Paraşüt kopyasını siler. Yalnızca src/lib/quotes/service.ts içindeki deleteQuote çağırır.
+   * Guard, bu yöntem dışında ve sales_offers/{id} dışındaki her silmeyi engeller.
+   */
+  destroySalesOffer(salesOfferId: string, opts: { jobId?: string } = {}) {
+    if (!/^\d+$/.test(salesOfferId)) throw new ParasutError(`Geçersiz teklif numarası: ${salesOfferId}`);
+    return this.request<Document | undefined>("DELETE", `sales_offers/${salesOfferId}`, { ...opts, allowSalesOfferDelete: true });
+  }
+
   /** Firma dışı uç: /v4/me (bağlanan kullanıcı ve firmaları) */
   me() {
     return this.request<Document>("GET", "me", { companyScoped: false, query: { include: "user_roles,companies" } });
@@ -92,8 +104,11 @@ export class ParasutClient {
     return url;
   }
 
-  private async request<T>(method: Method, path: string, opts: RequestOptions): Promise<T> {
-    assertRequestAllowed(method, path, { writesEnabled: env().PARASUT_WRITES_ENABLED });
+  private async request<T>(method: Method, path: string, opts: InternalOptions): Promise<T> {
+    assertRequestAllowed(method, path, {
+      writesEnabled: env().PARASUT_WRITES_ENABLED,
+      allowSalesOfferDelete: method === "DELETE" && opts.allowSalesOfferDelete === true,
+    });
     if (opts.companyScoped !== false && !env().PARASUT_COMPANY_ID) {
       throw new ParasutError("PARASUT_COMPANY_ID tanımlı değil");
     }

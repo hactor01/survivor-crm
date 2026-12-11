@@ -63,6 +63,9 @@ export async function retrySyncErrorAction(id: string) {
     await enqueue(e.jobType as (typeof QUEUES)[keyof typeof QUEUES], { customerId: e.entityId }, e.entityId);
   } else if (e.jobType === QUEUES.importContacts) {
     await enqueue(QUEUES.importContacts, { requestedBy: user.id }, "import");
+  } else if (e.entityType === "quote") {
+    const job = e.jobType === QUEUES.offerStatus ? QUEUES.offerStatus : QUEUES.pushOffer;
+    await enqueue(job, { quoteId: e.entityId }, e.entityId);
   } else if (e.jobType === QUEUES.syncProducts) {
     await enqueue(QUEUES.syncProducts, { requestedBy: user.id }, "products");
   }

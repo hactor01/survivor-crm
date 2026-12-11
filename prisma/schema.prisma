@@ -46,6 +46,7 @@ model User {
   lastLoginAt    DateTime?  @map("last_login_at")
   sessions       Session[]
   ownedCustomers Customer[] @relation("CustomerOwner")
+  ownedQuotes    Quote[]    @relation("QuoteOwner")
   createdAt      DateTime   @default(now()) @map("created_at")
   updatedAt      DateTime   @updatedAt @map("updated_at")
 
@@ -85,48 +86,49 @@ enum EDocType {
 }
 
 model Customer {
-  id               String          @id @default(cuid())
-  type             CustomerType    @default(COMPANY)
-  title            String // unvan veya ad soyad
-  shortName        String?         @map("short_name")
-  taxNumber        String?         @unique @map("tax_number") // VKN (10) veya TCKN (11)
-  taxOffice        String?         @map("tax_office")
-  address          String?
-  city             String?
-  district         String?
-  postalCode       String?         @map("postal_code")
-  country          String?         @default("Türkiye")
-  isAbroad         Boolean         @default(false) @map("is_abroad")
-  email            String?
-  phone            String?
-  notes            String?
-  ownerId          String?         @map("owner_id")
-  owner            User?           @relation("CustomerOwner", fields: [ownerId], references: [id], onDelete: SetNull)
-  contactPersons   ContactPerson[]
+  id             String          @id @default(cuid())
+  type           CustomerType    @default(COMPANY)
+  title          String // unvan veya ad soyad
+  shortName      String?         @map("short_name")
+  taxNumber      String?         @unique @map("tax_number") // VKN (10) veya TCKN (11)
+  taxOffice      String?         @map("tax_office")
+  address        String?
+  city           String?
+  district       String?
+  postalCode     String?         @map("postal_code")
+  country        String?         @default("Türkiye")
+  isAbroad       Boolean         @default(false) @map("is_abroad")
+  email          String?
+  phone          String?
+  notes          String?
+  ownerId        String?         @map("owner_id")
+  owner          User?           @relation("CustomerOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  contactPersons ContactPerson[]
 
   // Paraşüt eşlemesi
-  parasutContactId String?         @unique @map("parasut_contact_id")
-  syncStatus       SyncStatus      @default(NOT_SYNCED) @map("sync_status")
-  lastSyncedAt     DateTime?       @map("last_synced_at")
-  lastSyncError    String?         @map("last_sync_error")
-  balanceTrl       Decimal?        @map("balance_trl") @db.Decimal(18, 2)
-  balanceUsd       Decimal?        @map("balance_usd") @db.Decimal(18, 2)
-  balanceEur       Decimal?        @map("balance_eur") @db.Decimal(18, 2)
-  balanceFetchedAt DateTime?       @map("balance_fetched_at")
-  eDocType         EDocType?       @map("e_doc_type")
-  eDocCheckedAt    DateTime?       @map("e_doc_checked_at")
+  parasutContactId String?    @unique @map("parasut_contact_id")
+  syncStatus       SyncStatus @default(NOT_SYNCED) @map("sync_status")
+  lastSyncedAt     DateTime?  @map("last_synced_at")
+  lastSyncError    String?    @map("last_sync_error")
+  balanceTrl       Decimal?   @map("balance_trl") @db.Decimal(18, 2)
+  balanceUsd       Decimal?   @map("balance_usd") @db.Decimal(18, 2)
+  balanceEur       Decimal?   @map("balance_eur") @db.Decimal(18, 2)
+  balanceFetchedAt DateTime?  @map("balance_fetched_at")
+  eDocType         EDocType?  @map("e_doc_type")
+  eDocCheckedAt    DateTime?  @map("e_doc_checked_at")
 
   // KVKK
-  kvkkConsent      Boolean         @default(false) @map("kvkk_consent")
-  kvkkConsentAt    DateTime?       @map("kvkk_consent_at")
-  kvkkConsentText  String?         @map("kvkk_consent_text")
-  anonymizedAt     DateTime?       @map("anonymized_at")
+  kvkkConsent      Boolean               @default(false) @map("kvkk_consent")
+  kvkkConsentAt    DateTime?             @map("kvkk_consent_at")
+  kvkkConsentText  String?               @map("kvkk_consent_text")
+  anonymizedAt     DateTime?             @map("anonymized_at")
   deletionRequests DataDeletionRequest[]
+  quotes           Quote[]
 
-  archivedAt       DateTime?       @map("archived_at")
-  createdById      String?         @map("created_by")
-  createdAt        DateTime        @default(now()) @map("created_at")
-  updatedAt        DateTime        @updatedAt @map("updated_at")
+  archivedAt  DateTime? @map("archived_at")
+  createdById String?   @map("created_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
 
   @@index([ownerId])
   @@index([title])
@@ -154,27 +156,140 @@ model ContactPerson {
 // ---------- Ürünler (ana kayıt Paraşüt'te; CRM salt okur) ----------
 
 model Product {
-  id                String    @id @default(cuid())
-  parasutProductId  String    @unique @map("parasut_product_id")
+  id                String      @id @default(cuid())
+  parasutProductId  String      @unique @map("parasut_product_id")
   code              String?
   name              String
   unit              String?
-  vatRate           Decimal   @default(20) @map("vat_rate") @db.Decimal(5, 2)
-  listPrice         Decimal?  @map("list_price") @db.Decimal(18, 4)
-  currency          String    @default("TRL") // TRL, USD, EUR, GBP
-  buyingPrice       Decimal?  @map("buying_price") @db.Decimal(18, 4)
-  buyingCurrency    String?   @map("buying_currency")
-  inventoryTracking Boolean   @default(false) @map("inventory_tracking")
-  stockCount        Decimal?  @map("stock_count") @db.Decimal(18, 4)
-  archived          Boolean   @default(false) // Paraşüt'te arşivli
-  missingInParasut  Boolean   @default(false) @map("missing_in_parasut") // son taramada Paraşüt'te bulunamadı
-  lastSyncedAt      DateTime  @map("last_synced_at")
-  createdAt         DateTime  @default(now()) @map("created_at")
-  updatedAt         DateTime  @updatedAt @map("updated_at")
+  vatRate           Decimal     @default(20) @map("vat_rate") @db.Decimal(5, 2)
+  listPrice         Decimal?    @map("list_price") @db.Decimal(18, 4)
+  currency          String      @default("TRL") // TRL, USD, EUR, GBP
+  buyingPrice       Decimal?    @map("buying_price") @db.Decimal(18, 4)
+  buyingCurrency    String?     @map("buying_currency")
+  inventoryTracking Boolean     @default(false) @map("inventory_tracking")
+  stockCount        Decimal?    @map("stock_count") @db.Decimal(18, 4)
+  archived          Boolean     @default(false) // Paraşüt'te arşivli
+  missingInParasut  Boolean     @default(false) @map("missing_in_parasut") // son taramada Paraşüt'te bulunamadı
+  lastSyncedAt      DateTime    @map("last_synced_at")
+  quoteItems        QuoteItem[]
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
 
   @@index([name])
   @@index([code])
   @@map("products")
+}
+
+// ---------- Teklifler ----------
+
+enum QuoteStatus {
+  DRAFT // Taslak
+  SENT // Gönderildi
+  ACCEPTED // Kabul
+  REJECTED // Red
+}
+
+enum DiscountType {
+  PERCENT
+  AMOUNT
+}
+
+model Quote {
+  id                 String          @id @default(cuid())
+  number             String          @unique // TKL-2026-0001
+  customerId         String          @map("customer_id")
+  customer           Customer        @relation(fields: [customerId], references: [id])
+  ownerId            String?         @map("owner_id")
+  owner              User?           @relation("QuoteOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  title              String
+  status             QuoteStatus     @default(DRAFT)
+  issueDate          DateTime        @map("issue_date") @db.Date
+  validUntil         DateTime?       @map("valid_until") @db.Date
+  currency           String          @default("TRL") // TRL, USD, EUR, GBP
+  exchangeRate       Decimal?        @map("exchange_rate") @db.Decimal(18, 6) // 1 birim döviz = ? TL
+  exchangeRateSource String?         @map("exchange_rate_source") // parasut | manual
+  notes              String? // teklif üzerindeki açıklama / koşullar
+  internalNotes      String?         @map("internal_notes") // yalnızca CRM içinde
+  subtotal           Decimal         @default(0) @db.Decimal(18, 2) // iskonto sonrası, KDV hariç
+  discountTotal      Decimal         @default(0) @map("discount_total") @db.Decimal(18, 2)
+  vatTotal           Decimal         @default(0) @map("vat_total") @db.Decimal(18, 2)
+  grandTotal         Decimal         @default(0) @map("grand_total") @db.Decimal(18, 2)
+  currentRevision    Int             @default(1) @map("current_revision")
+  items              QuoteItem[]
+  revisions          QuoteRevision[]
+
+  // Paraşüt teklif kopyası
+  parasutSalesOfferId String?    @unique @map("parasut_sales_offer_id")
+  syncStatus          SyncStatus @default(NOT_SYNCED) @map("sync_status")
+  lastSyncedAt        DateTime?  @map("last_synced_at")
+  lastSyncError       String?    @map("last_sync_error")
+
+  // Faturalama (adım 5'te invoice_requests ile tamamlanır)
+  invoicedAt       DateTime? @map("invoiced_at")
+  parasutInvoiceId String?   @map("parasut_invoice_id")
+
+  acceptedAt     DateTime? @map("accepted_at")
+  acceptedByName String?   @map("accepted_by_name")
+  rejectedAt     DateTime? @map("rejected_at")
+  rejectReason   String?   @map("reject_reason")
+  archivedAt     DateTime? @map("archived_at")
+  createdById    String?   @map("created_by")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([customerId])
+  @@index([ownerId])
+  @@index([status])
+  @@map("quotes")
+}
+
+model QuoteItem {
+  id            String        @id @default(cuid())
+  quoteId       String        @map("quote_id")
+  quote         Quote         @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  position      Int
+  productId     String?       @map("product_id")
+  product       Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  description   String
+  quantity      Decimal       @db.Decimal(18, 4)
+  unit          String?
+  unitPrice     Decimal       @map("unit_price") @db.Decimal(18, 4)
+  discountType  DiscountType? @map("discount_type")
+  discountValue Decimal?      @map("discount_value") @db.Decimal(18, 4)
+  vatRate       Decimal       @map("vat_rate") @db.Decimal(5, 2)
+  lineNet       Decimal       @map("line_net") @db.Decimal(18, 2) // iskonto sonrası, KDV hariç
+  lineVat       Decimal       @map("line_vat") @db.Decimal(18, 2)
+
+  @@index([quoteId])
+  @@map("quote_items")
+}
+
+/**
+ * Gönderilen her sürümün değişmez kopyası.
+ */
+model QuoteRevision {
+  id          String   @id @default(cuid())
+  quoteId     String   @map("quote_id")
+  quote       Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  revision    Int
+  snapshot    Json // başlık, müşteri, kalemler, toplamlar
+  createdById String?  @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([quoteId, revision])
+  @@map("quote_revisions")
+}
+
+/**
+ * Yıl bazlı belge numaraları (TKL-2026-0001).
+ */
+model NumberSequence {
+  key  String
+  year Int
+  last Int    @default(0)
+
+  @@id([key, year])
+  @@map("number_sequences")
 }
 
 // ---------- Paraşüt köprüsü ----------

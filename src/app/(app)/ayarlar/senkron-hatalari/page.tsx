@@ -12,6 +12,8 @@ const JOB_LABELS: Record<string, string> = {
   "parasut.contacts.import": "Cari içe aktarım",
   "parasut.token.keepalive": "Token yenileme",
   "parasut.products.sync": "Ürün senkronu",
+  "parasut.offer.push": "Teklif → Paraşüt",
+  "parasut.offer.status": "Teklif durumu → Paraşüt",
 };
 
 export default async function SyncErrorsPage(props: PageProps<"/ayarlar/senkron-hatalari">) {
@@ -58,6 +60,8 @@ export default async function SyncErrorsPage(props: PageProps<"/ayarlar/senkron-
                   <td>
                     {e.entityType === "customer" ? (
                       <a className="text-sky-700 underline" href={`/musteriler/${e.entityId}`}>Müşteri</a>
+                    ) : e.entityType === "quote" ? (
+                      <a className="text-sky-700 underline" href={`/teklifler/${e.entityId}`}>Teklif</a>
                     ) : (
                       e.entityType
                     )}

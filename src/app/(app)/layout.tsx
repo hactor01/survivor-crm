@@ -7,10 +7,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const nav: { href: string; label: string; show: boolean }[] = [
     { href: "/", label: "Özet", show: true },
     { href: "/musteriler", label: "Müşteriler", show: can(user, "customers.read.all") || can(user, "customers.read.own") },
+    { href: "/teklifler", label: "Teklifler", show: can(user, "quotes.read.all") || can(user, "quotes.read.own") },
     { href: "/urunler", label: "Ürünler", show: can(user, "products.read") },
     { href: "/ayarlar/parasut", label: "Paraşüt bağlantısı", show: can(user, "parasut.connect") || can(user, "parasut.sync") },
     { href: "/ayarlar/senkron-hatalari", label: "Senkron hataları", show: can(user, "sync_errors.manage") },
     { href: "/ayarlar/kvkk", label: "KVKK talepleri", show: can(user, "kvkk.manage") },
+    { href: "/ayarlar/sirket", label: "Şirket bilgileri", show: can(user, "settings.manage") },
     { href: "/ayarlar/kullanicilar", label: "Kullanıcılar ve roller", show: can(user, "users.manage") },
     { href: "/ayarlar/kayitlar", label: "Değişiklik kayıtları", show: can(user, "audit.read") },
   ];
