@@ -1,0 +1,6 @@
+# Yerel https: Paraşüt'te kayıtlı geri dönüş adresi (https://crm.survivorbilisim.com/parasut/callback)
+# bu bilgisayarda çalışsın diye. Sertifikayı Caddy kendisi üretir; tarayıcı bir kez uyarı gösterir.
+crm.survivorbilisim.com {
+	tls internal
+	reverse_proxy app:3000
+}

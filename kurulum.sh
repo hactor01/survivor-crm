@@ -68,16 +68,18 @@ docker compose up -d --build
 
 say "CRM'in açılması bekleniyor..."
 for _ in $(seq 1 120); do
-  if curl -fsS -o /dev/null http://localhost:3000/giris 2>/dev/null; then
+  if curl -fsS --noproxy '*' -o /dev/null http://localhost:3000/giris 2>/dev/null; then
     EMAIL=$(grep '^SEED_ADMIN_EMAIL=' .env | cut -d= -f2- | tr -d "'\"")
-    PASS=$(grep '^SEED_ADMIN_PASSWORD=' .env | cut -d= -f2- | tr -d "'\"")
-    say "Hazır!  Adres: http://localhost:3000"
+    PASS=$(grep '^SEED_ADMIN_PASSWORD=' .env | cut -d= -f2- | tr -d "'\"" || true)
+    URL=$(grep '^APP_URL=' .env | cut -d= -f2- | tr -d "'\"")
+    URL=${URL:-http://localhost:3000}
+    say "Hazır!  Adres: ${URL}"
     echo "  E-posta: ${EMAIL}"
-    echo "  Şifre:   ${PASS}   (ilk giriş şifresi; .env dosyasında da yazılı)"
+    [ -n "$PASS" ] && echo "  Şifre:   ${PASS}   (ilk giriş şifresi; .env dosyasında da yazılı)"
     echo
     echo "Durdurmak için:      docker compose stop"
     echo "Yeniden başlatmak:   bash kurulum.sh"
-    command -v open >/dev/null 2>&1 && open http://localhost:3000 || true
+    command -v open >/dev/null 2>&1 && open "$URL" || true
     exit 0
   fi
   sleep 5

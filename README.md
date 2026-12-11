@@ -36,6 +36,11 @@ CRM, Paraşüt API v4 ile konuşur: fatura kesmez, yalnızca Paraşüt'te tetikl
 5. Bitince tarayıcıda `http://localhost:3000` açılır; ekranda yazan e-posta ve şifreyle girin.
 6. **Paraşüt bağlantısı > Paraşüt Hesabımı Bağla** ile Paraşüt'e giriş yapıp izin verin.
 
+**Paraşüt'te yalnızca `https://crm.survivorbilisim.com/parasut/callback` kayıtlıysa** (localhost yoksa):
+`bash yerel-https.sh` çalıştırın. Bilgisayar bu adresi kendine yönlendirir (`/etc/hosts`, Mac şifresi bir kez sorulur),
+CRM yerel https ile `https://crm.survivorbilisim.com` adresinde açılır (tarayıcı bir kez sertifika uyarısı gösterir).
+Geri almak için `bash yerel-https.sh kapat`. Canlı sunucuya geçmeden önce mutlaka kapatın.
+
 Durdurmak: `docker compose stop` · Yeniden başlatmak / güncellemek: `bash kurulum.sh` (verileriniz silinmez).
 Ayarları değiştirmek için klasördeki `.env` dosyasını düzenleyip `bash kurulum.sh` çalıştırın.
 

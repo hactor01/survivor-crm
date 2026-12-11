@@ -48,6 +48,20 @@ services:
       app:
         condition: service_started
 
+  # Yalnızca yerel-https.sh ile açılır (COMPOSE_PROFILES=https)
+  https:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on:
+      - app
+
 volumes:
   dbdata:
   files:
+  caddydata:
