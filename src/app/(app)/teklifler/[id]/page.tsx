@@ -12,6 +12,10 @@ import { getQuote } from "@/lib/quotes/service";
 import { archiveQuoteAction, deleteQuoteAction, markSentAction, newRevisionAction, outcomeAction } from "../actions";
 import { QuoteStatusBadge } from "../status-badge";
 import { DeleteQuoteButton } from "./delete-button";
+import { invoiceQuoteAction } from "../../faturalar/actions";
+import { InvoicePanel } from "../../faturalar/invoice-panel";
+import { getInvoiceSettings } from "@/lib/invoices/service";
+import { todayIso } from "@/lib/contracts/expire";
 
 const INFO: Record<string, string> = {
   gonderildi: "Teklif gönderildi olarak işaretlendi; bu sürüm donduruldu. Paraşüt'e yazma kapalı olduğu için Paraşüt'e kopyalanmadı.",
@@ -40,6 +44,10 @@ export default async function QuoteDetail(props: PageProps<"/teklifler/[id]">) {
     ? await db.auditLog.findMany({ where: { entity: "quote", entityId: q.id }, orderBy: { createdAt: "desc" }, take: 15 })
     : [];
   const money = (v: { toString(): string } | number | null) => formatMoney(v, q.currency);
+  const [invoiceReq, invSettings] = await Promise.all([db.invoiceRequest.findUnique({ where: { quoteId: q.id } }), getInvoiceSettings()]);
+  const today = todayIso();
+  const due = new Date(`${today}T00:00:00Z`);
+  due.setUTCDate(due.getUTCDate() + 30);
 
   return (
     <div className="space-y-4">
@@ -53,7 +61,7 @@ export default async function QuoteDetail(props: PageProps<"/teklifler/[id]">) {
           </div>
         }
       />
-      {typeof sp.bilgi === "string" && INFO[sp.bilgi] && <Notice tone="ok">{INFO[sp.bilgi]}</Notice>}
+      {typeof sp.bilgi === "string" && <Notice tone="ok">{INFO[sp.bilgi] ?? sp.bilgi}</Notice>}
       {typeof sp.hata === "string" && <Notice tone="error">{sp.hata}</Notice>}
       {q.archivedAt && <Notice tone="warn">Bu teklif arşivde ({formatDate(q.archivedAt)}).</Notice>}
 
@@ -148,8 +156,19 @@ export default async function QuoteDetail(props: PageProps<"/teklifler/[id]">) {
             {q.status === "ACCEPTED" && can(user, "contracts.write") && (
               <Link className="btn-secondary w-full text-center" href={`/sozlesmeler/yeni?teklif=${q.id}`}>Sözleşme hazırla</Link>
             )}
-            {q.status === "ACCEPTED" && !q.invoicedAt && (
-              <p className="rounded bg-zinc-50 p-2 text-xs text-zinc-600">&quot;Faturala&quot; adımı 5. adımda (fatura aktarımı) eklenecek.</p>
+            {!invoiceReq && !q.invoicedAt && !q.archivedAt && (q.status === "SENT" || q.status === "ACCEPTED") && can(user, "invoices.create") && (
+              <form action={invoiceQuoteAction.bind(null, q.id)} className="space-y-2 rounded border border-zinc-200 p-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="text-xs">Fatura tarihi<input type="date" name="issueDate" defaultValue={today} className="input" /></label>
+                  <label className="text-xs">Vade<input type="date" name="dueDate" defaultValue={due.toISOString().slice(0, 10)} className="input" /></label>
+                </div>
+                <ConfirmSubmit
+                  className="btn w-full"
+                  message={`Paraşüt'te bu teklife bağlı satış faturası oluşturulacak (${q.number}). Fatura e-Fatura/e-Arşiv olarak henüz gönderilmez. Devam edilsin mi?`}
+                >
+                  Faturala
+                </ConfirmSubmit>
+              </form>
             )}
             {can(user, "quotes.write") && (
               <form action={archiveQuoteAction.bind(null, q.id, !q.archivedAt)}>
@@ -163,6 +182,13 @@ export default async function QuoteDetail(props: PageProps<"/teklifler/[id]">) {
             )}
             {q.invoicedAt && <p className="text-xs text-zinc-500">Faturalanmış teklif silinemez, yalnızca arşivlenebilir.</p>}
           </section>
+
+          {invoiceReq && (
+            <section className="card space-y-2">
+              <h2 className="font-semibold">Fatura</h2>
+              <InvoicePanel r={invoiceReq} user={user} back={`/teklifler/${q.id}`} sendEnabled={invSettings.sendEnabled} />
+            </section>
+          )}
 
           <section className="card space-y-2 text-sm">
             <h2 className="font-semibold">Paraşüt</h2>

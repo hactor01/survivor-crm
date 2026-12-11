@@ -9,6 +9,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { href: "/musteriler", label: "Müşteriler", show: can(user, "customers.read.all") || can(user, "customers.read.own") },
     { href: "/teklifler", label: "Teklifler", show: can(user, "quotes.read.all") || can(user, "quotes.read.own") },
     { href: "/sozlesmeler", label: "Sözleşmeler", show: can(user, "contracts.read.all") || can(user, "contracts.read.own") || can(user, "contracts.hr") },
+    { href: "/faturalar", label: "Faturalar", show: can(user, "invoices.create") || can(user, "invoices.send") },
     { href: "/urunler", label: "Ürünler", show: can(user, "products.read") },
     { href: "/ayarlar/parasut", label: "Paraşüt bağlantısı", show: can(user, "parasut.connect") || can(user, "parasut.sync") },
     { href: "/ayarlar/senkron-hatalari", label: "Senkron hataları", show: can(user, "sync_errors.manage") },

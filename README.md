@@ -132,9 +132,9 @@ Notlar:
 
 1. ✅ Müşteriler + Paraşüt bağlantısı
 2. ✅ Ürün senkronu
-3. 🔶 Teklifler (hazır; "Faturala" ve "Gönder" 5. adımda)
+3. ✅ Teklifler
 4. ✅ Sözleşmeler
-5. Fatura aktarımı
+5. ✅ Fatura aktarımı
 6. Geri okuma ve Dashboard
 7. Destek talepleri (NOC, SOC, sistem destek, network destek)
 8. Stok ve tüm faturalar
@@ -204,3 +204,27 @@ Sözleşmeler yalnızca CRM'dedir; Paraşüt'e bir şey gönderilmez. Taksitleri
    Otomatik yenilenmeyen sözleşmeler bitiş tarihinden sonraki gece "Süresi doldu" olur (worker gerekir).
 7. Çalışanlarla yapılan sözleşmeleri (personel, çalışan NDA'sı) yalnızca "Çalışan sözleşmeleri" yetkisi olanlar
    (varsayılan: Yönetici) görür. Satış yalnızca kendi sözleşmelerini görür.
+
+## Adım 5: Fatura aktarımı nasıl test edilir
+
+CRM fatura **kesmez**; Paraşüt'te satış faturası oluşturulmasını tetikler ve durumunu geri okur.
+
+- **Faturala**: Satış ve Muhasebe (ve Yönetici). Tekliften faturada fatura, Paraşüt'teki teklif kopyasına bağlanır
+  (Paraşüt'te teklif faturaya dönüşmüş görünür). Sözleşmede her taksitin yanında ayrı **Faturala** vardır.
+- **Gönder** (e-Fatura / e-Arşiv): yalnızca Muhasebe (ve Yönetici). Alıcı e-Fatura mükellefiyse e-Fatura,
+  değilse e-Arşiv olarak gönderilir. **Ayarlar > Paraşüt bağlantısı > Fatura ayarları**ndan kapatılabilir
+  (kapalıysa gönderim Paraşüt'te yapılır) ve e-Fatura senaryosu (temel / ticari) seçilir.
+- Aynı teklif veya taksit için ikinci fatura açılmaz: her talep Paraşüt'e tekil bir anahtarla (external reference key)
+  gider; tekrar denemede mevcut fatura bulunur.
+
+Adımlar (test firmasında, `PARASUT_WRITES_ENABLED=true` ve worker çalışırken):
+
+1. Gönderilmiş bir teklifte tarih seçip **Faturala**. Teklif "Kabul edildi" olur, talep **Faturalar** ekranında
+   "Paraşüt'e aktarılıyor", birkaç saniye sonra "Paraşüt'te oluştu" görünür. Paraşüt'te faturayı ve teklifle bağını kontrol edin.
+2. İmzalı bir müşteri sözleşmesinde bir taksit için **Faturala**. Taksit "Faturalandı" olur.
+3. Muhasebe kullanıcısıyla **Gönder**. Durum "Gönderiliyor", Paraşüt işlemi bitince "Gönderildi (resmileşti)" ve fatura numarası görünür.
+4. Hata olursa talep "Hata" olur, **Senkron hataları**'na düşer; **Yeniden dene** aynı anahtarla tekrar dener.
+5. Yazma kilidi kapalıyken (`false`) Faturala "Paraşüt'e yazma kapalı" uyarısı verir; hiçbir şey gönderilmez.
+
+Paraşüt tarafındaki davranış (teklifin faturaya bağlanması, e-Fatura kutusu sorgusu) ancak demo firmaya API
+erişimiyle doğrulanabilir; otomatik testler sahte Paraşüt istemcisiyle çalışır (`tests/invoices.db.test.ts`).

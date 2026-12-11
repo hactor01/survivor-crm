@@ -231,15 +231,16 @@ model Quote {
   invoicedAt       DateTime? @map("invoiced_at")
   parasutInvoiceId String?   @map("parasut_invoice_id")
 
-  acceptedAt     DateTime?  @map("accepted_at")
-  acceptedByName String?    @map("accepted_by_name")
-  rejectedAt     DateTime?  @map("rejected_at")
-  rejectReason   String?    @map("reject_reason")
-  archivedAt     DateTime?  @map("archived_at")
-  createdById    String?    @map("created_by")
-  createdAt      DateTime   @default(now()) @map("created_at")
-  updatedAt      DateTime   @updatedAt @map("updated_at")
+  acceptedAt     DateTime?       @map("accepted_at")
+  acceptedByName String?         @map("accepted_by_name")
+  rejectedAt     DateTime?       @map("rejected_at")
+  rejectReason   String?         @map("reject_reason")
+  archivedAt     DateTime?       @map("archived_at")
+  createdById    String?         @map("created_by")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
   contracts      Contract[]
+  invoiceRequest InvoiceRequest?
 
   @@index([customerId])
   @@index([ownerId])
@@ -402,16 +403,17 @@ model Contract {
  * Sözleşme ödeme planı kalemi. Faturalama 5. adımda (invoice_requests) yapılır.
  */
 model Installment {
-  id          String            @id @default(cuid())
-  contractId  String            @map("contract_id")
-  contract    Contract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
-  dueDate     DateTime          @map("due_date") @db.Date
-  description String
-  amount      Decimal           @db.Decimal(18, 2) // KDV hariç
-  currency    String
-  vatRate     Decimal           @map("vat_rate") @db.Decimal(5, 2)
-  status      InstallmentStatus @default(PLANNED)
-  createdAt   DateTime          @default(now()) @map("created_at")
+  id             String            @id @default(cuid())
+  contractId     String            @map("contract_id")
+  contract       Contract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  dueDate        DateTime          @map("due_date") @db.Date
+  description    String
+  amount         Decimal           @db.Decimal(18, 2) // KDV hariç
+  currency       String
+  vatRate        Decimal           @map("vat_rate") @db.Decimal(5, 2)
+  status         InstallmentStatus @default(PLANNED)
+  invoiceRequest InvoiceRequest?
+  createdAt      DateTime          @default(now()) @map("created_at")
 
   @@index([contractId])
   @@index([dueDate, status])
@@ -436,6 +438,53 @@ model StoredFile {
 
   @@index([entityType, entityId])
   @@map("files")
+}
+
+// ---------- Fatura aktarımı ----------
+
+enum InvoiceRequestStatus {
+  PENDING // kuyrukta
+  CREATED // Paraşüt'te fatura oluştu
+  SENDING // e-Fatura / e-Arşiv gönderiliyor
+  SENT // resmileşti
+  ERROR
+}
+
+enum EDocKind {
+  E_INVOICE
+  E_ARCHIVE
+}
+
+/**
+ * CRM'in Paraşüt'te fatura oluşturma isteği. Aynı teklif/taksit için tek kayıt (veritabanı kısıtı).
+ */
+model InvoiceRequest {
+  id                   String               @id @default(cuid())
+  quoteId              String?              @unique @map("quote_id")
+  quote                Quote?               @relation(fields: [quoteId], references: [id])
+  installmentId        String?              @unique @map("installment_id")
+  installment          Installment?         @relation(fields: [installmentId], references: [id])
+  externalReferenceKey String               @unique @default(uuid()) @map("external_reference_key") @db.Uuid
+  status               InvoiceRequestStatus @default(PENDING)
+  issueDate            DateTime             @map("issue_date") @db.Date
+  dueDate              DateTime?            @map("due_date") @db.Date
+  method               String? // linked (teklif kopyasına bağlı) | direct
+  parasutEstimateId    String?              @map("parasut_estimate_id")
+  parasutInvoiceId     String?              @unique @map("parasut_invoice_id")
+  invoiceNo            String?              @map("invoice_no")
+  eDocKind             EDocKind?            @map("e_doc_kind")
+  eDocTo               String?              @map("e_doc_to") // e-Fatura posta kutusu
+  trackableJobId       String?              @map("trackable_job_id")
+  netTotal             Decimal?             @map("net_total") @db.Decimal(18, 2)
+  currency             String?
+  error                String?
+  requestedById        String               @map("requested_by")
+  sentById             String?              @map("sent_by")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@map("invoice_requests")
 }
 
 // ---------- Paraşüt köprüsü ----------

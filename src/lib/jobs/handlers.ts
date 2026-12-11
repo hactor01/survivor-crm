@@ -2,6 +2,7 @@ import { ParasutError } from "@/lib/parasut/errors";
 import { importContacts, pullCustomer, pushCustomer } from "@/lib/parasut/contacts";
 import { syncProducts } from "@/lib/parasut/products";
 import { expireContracts } from "@/lib/contracts/expire";
+import { createInvoice, sendInvoice, trackInvoice } from "@/lib/parasut/invoices";
 import { pushOfferStatus, pushQuoteOffer } from "@/lib/parasut/offers";
 import { getAccessToken, getConnection } from "@/lib/parasut/tokens";
 import { recordSyncError } from "@/lib/sync-errors";
@@ -97,6 +98,24 @@ export async function registerWorkers(boss: PgBoss) {
   });
   // Ürünler günde 3 kez (kota dostu); ekrandan elle de başlatılabilir.
   await boss.schedule(QUEUES.syncProducts, "0 8,13,18 * * *", {}, { tz: "Europe/Istanbul" });
+
+  for (const [queue, fn] of [
+    [QUEUES.createInvoice, createInvoice],
+    [QUEUES.sendInvoice, sendInvoice],
+  ] as const) {
+    await boss.work<{ requestId: string }>(queue, async (jobs) => {
+      for (const job of jobs) {
+        try {
+          await fn(job.data.requestId, { jobId: job.id });
+        } catch (err) {
+          rethrowIfRetryable(err);
+        }
+      }
+    });
+  }
+  await boss.work<{ requestId: string }>(QUEUES.trackInvoice, async (jobs) => {
+    for (const job of jobs) await trackInvoice(job.data.requestId, { jobId: job.id }); // sürüyorsa hata → yeniden dener
+  });
 
   // Süresi dolan sözleşmeler (CRM içi, Paraşüt'e dokunmaz)
   await boss.work(QUEUES.expireContracts, async () => {

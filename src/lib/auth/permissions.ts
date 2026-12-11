@@ -15,6 +15,8 @@ export const PERMISSIONS = {
   "contracts.write": "Sözleşme hazırlama ve düzenleme",
   "contracts.templates": "Sözleşme şablonlarını ve türlerini yönetme",
   "contracts.hr": "Çalışanlarla yapılan sözleşmeleri görme ve hazırlama",
+  "invoices.create": "Faturala (Paraşüt'te fatura oluşturma)",
+  "invoices.send": "Gönder (e-Fatura / e-Arşiv resmileştirme)",
   "settings.manage": "Şirket bilgileri ve genel ayarlar",
   "products.read": "Ürün listesini görme",
   "products.cost.read": "Ürün alış fiyatını görme",
@@ -35,7 +37,7 @@ export const DEFAULT_ROLES: { key: string; name: string; permissions: Permission
   {
     key: "satis",
     name: "Satış",
-    permissions: ["customers.read.own", "customers.write", "products.read", "quotes.read.own", "quotes.write", "quotes.delete", "contracts.read.own", "contracts.write"],
+    permissions: ["customers.read.own", "customers.write", "products.read", "quotes.read.own", "quotes.write", "quotes.delete", "contracts.read.own", "contracts.write", "invoices.create"],
   },
   {
     key: "finans",
@@ -56,6 +58,8 @@ export const DEFAULT_ROLES: { key: string; name: string; permissions: Permission
       "quotes.delete",
       "contracts.read.all",
       "contracts.write",
+      "invoices.create",
+      "invoices.send",
       "parasut.sync",
       "sync_errors.manage",
     ],

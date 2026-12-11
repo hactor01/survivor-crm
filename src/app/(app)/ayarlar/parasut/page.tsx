@@ -9,6 +9,8 @@ import { getConnection } from "@/lib/parasut/tokens";
 import { disconnectAction, startImportAction } from "../actions";
 import { CheckConnection } from "./check-button";
 import { redirect } from "next/navigation";
+import { getInvoiceSettings } from "@/lib/invoices/service";
+import { saveInvoiceSettingsAction } from "../../faturalar/actions";
 
 const ERRORS: Record<string, string> = {
   ayar: "PARASUT_CLIENT_ID ve PARASUT_CLIENT_SECRET .env dosyasında tanımlı değil.",
@@ -31,6 +33,7 @@ export default async function ParasutSettings(props: PageProps<"/ayarlar/parasut
   const e = env();
   const conn = await getConnection();
   const lastImport = (await db.setting.findUnique({ where: { key: "parasut.lastImport" } }))?.value as ImportSummary | undefined;
+  const invSettings = await getInvoiceSettings();
   const refreshAgeDays = conn ? daysSince(conn.refreshedAt) : 0;
 
   return (
@@ -38,6 +41,7 @@ export default async function ParasutSettings(props: PageProps<"/ayarlar/parasut
       <PageHeader title="Paraşüt bağlantısı" description={`Firma no: ${e.PARASUT_COMPANY_ID || "tanımlı değil"} · ${e.PARASUT_API_BASE}`} />
       {sp.baglandi && <Notice tone="ok">Paraşüt hesabı bağlandı.</Notice>}
       {sp.aktarim && <Notice tone="ok">İçe aktarım kuyruğa alındı. Worker çalışıyorsa birkaç dakika içinde tamamlanır.</Notice>}
+      {sp.fatura && <Notice tone="ok">Fatura ayarları kaydedildi.</Notice>}
       {typeof sp.hata === "string" && <Notice tone="error">{ERRORS[sp.hata] ?? `Hata: ${sp.hata}`}</Notice>}
       {!e.PARASUT_WRITES_ENABLED && (
         <Notice tone="warn">
@@ -95,6 +99,25 @@ export default async function ParasutSettings(props: PageProps<"/ayarlar/parasut
           </form>
         )}
       </section>
+      {can(user, "settings.manage") && (
+        <section className="card space-y-3">
+          <h2 className="font-semibold">Fatura ayarları</h2>
+          <form action={saveInvoiceSettingsAction} className="space-y-3 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="sendEnabled" defaultChecked={invSettings.sendEnabled} />
+              CRM&apos;de &quot;Gönder&quot; butonu açık (kapalıysa e-Fatura / e-Arşiv gönderimi Paraşüt&apos;te yapılır)
+            </label>
+            <div>
+              <label className="label" htmlFor="scenario">e-Fatura senaryosu</label>
+              <select id="scenario" name="scenario" defaultValue={invSettings.eInvoiceScenario} className="input w-56">
+                <option value="basic">Temel fatura</option>
+                <option value="commercial">Ticari fatura</option>
+              </select>
+            </div>
+            <SubmitButton className="btn-secondary">Kaydet</SubmitButton>
+          </form>
+        </section>
+      )}
     </div>
   );
 }

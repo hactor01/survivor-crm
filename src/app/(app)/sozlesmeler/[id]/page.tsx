@@ -10,6 +10,9 @@ import { db } from "@/lib/db";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { archiveContractAction, transitionAction, uploadContractFileAction } from "../actions";
 import { ContractStatusBadge } from "../status-badge";
+import { invoiceInstallmentAction } from "../../faturalar/actions";
+import { InvoicePanel } from "../../faturalar/invoice-panel";
+import { getInvoiceSettings } from "@/lib/invoices/service";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -29,6 +32,12 @@ export default async function ContractDetail(props: PageProps<"/sozlesmeler/[id]
   const c = await getContract(user, id);
   if (!c) notFound();
   const files = await contractFiles(c.id);
+  const [reqs, invSettings] = await Promise.all([
+    db.invoiceRequest.findMany({ where: { installmentId: { in: c.installments.map((i) => i.id) } } }),
+    getInvoiceSettings(),
+  ]);
+  const reqOf = new Map(reqs.map((r) => [r.installmentId, r]));
+  const canInvoice = can(user, "invoices.create") && c.status === "SIGNED" && c.counterparty === "CUSTOMER" && !c.archivedAt;
   const canWrite = can(user, "contracts.write") && !c.archivedAt;
   const history = can(user, "audit.read")
     ? await db.auditLog.findMany({ where: { entity: "contract", entityId: c.id }, orderBy: { createdAt: "desc" }, take: 15 })
@@ -149,7 +158,7 @@ export default async function ContractDetail(props: PageProps<"/sozlesmeler/[id]
         <section className="card overflow-x-auto p-0">
           <h2 className="p-4 font-semibold">Ödeme planı</h2>
           <table className="table">
-            <thead><tr><th>Vade</th><th>Açıklama</th><th className="text-right">Tutar (KDV hariç)</th><th className="text-right">KDV</th><th>Durum</th></tr></thead>
+            <thead><tr><th>Vade</th><th>Açıklama</th><th className="text-right">Tutar (KDV hariç)</th><th className="text-right">KDV</th><th>Durum</th><th>Fatura</th></tr></thead>
             <tbody>
               {c.installments.map((i) => (
                 <tr key={i.id}>
@@ -158,11 +167,21 @@ export default async function ContractDetail(props: PageProps<"/sozlesmeler/[id]
                   <td className="whitespace-nowrap text-right">{formatMoney(i.amount, i.currency)}</td>
                   <td className="text-right">%{Number(i.vatRate)}</td>
                   <td><Badge tone={INST[i.status][1]}>{INST[i.status][0]}</Badge></td>
+                  <td className="min-w-56">
+                    {reqOf.get(i.id) ? (
+                      <InvoicePanel r={reqOf.get(i.id)!} user={user} back={`/sozlesmeler/${c.id}`} sendEnabled={invSettings.sendEnabled} />
+                    ) : canInvoice && i.status === "PLANNED" ? (
+                      <form action={invoiceInstallmentAction.bind(null, c.id, i.id)} className="flex gap-1">
+                        <input type="date" name="issueDate" defaultValue={today} className="input w-36" aria-label="Fatura tarihi" />
+                        <ConfirmSubmit className="btn-secondary" message={`${i.description} için Paraşüt'te satış faturası oluşturulsun mu?`}>Faturala</ConfirmSubmit>
+                      </form>
+                    ) : null}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="p-4 text-xs text-zinc-500">Taksitlerin Paraşüt&apos;te faturalanması 5. adımda (fatura aktarımı) eklenecek.</p>
+          <p className="p-4 text-xs text-zinc-500">Faturala, Paraşüt&apos;te satış faturası oluşturur; Gönder, faturayı e-Fatura / e-Arşiv olarak resmileştirir.</p>
         </section>
       )}
 
