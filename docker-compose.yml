@@ -1,0 +1,53 @@
+# Tek bilgisayarda (yerel test) çalıştırma: ./kurulum.sh ya da `docker compose up -d --build`
+# Ayarlar .env dosyasından okunur. Veritabanı ve yüklenen belgeler Docker birimlerinde kalıcıdır.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD: crm
+      POSTGRES_DB: survivor_crm
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm -d survivor_crm"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    image: survivor-crm
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://crm:crm@db:5432/survivor_crm
+      FILE_STORAGE_DIR: /data/storage
+    # Açılışta veritabanı tablolarını günceller, eksik rol/yöneticiyi ekler, sonra uygulamayı başlatır.
+    command: sh -c "npx prisma migrate deploy && npx tsx prisma/seed.ts && npm start"
+    ports:
+      - "3000:3000"
+    volumes:
+      - files:/data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    image: survivor-crm
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://crm:crm@db:5432/survivor_crm
+      FILE_STORAGE_DIR: /data/storage
+    command: npm run worker
+    volumes:
+      - files:/data/storage
+    depends_on:
+      app:
+        condition: service_started
+
+volumes:
+  dbdata:
+  files:

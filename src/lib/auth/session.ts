@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 import { randomToken, sha256 } from "@/lib/crypto";
 
 export const SESSION_COOKIE = "crm_session";
@@ -21,7 +22,8 @@ export async function createSession(userId: string) {
   });
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    // https ile yayında Secure; yerel http://localhost kurulumunda (Safari dahil) çerez çalışsın diye kapalı
+    secure: env().APP_URL.startsWith("https://"),
     sameSite: "lax",
     path: "/",
     expires: expiresAt,

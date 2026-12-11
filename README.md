@@ -23,6 +23,22 @@ CRM, Paraşüt API v4 ile konuşur: fatura kesmez, yalnızca Paraşüt'te tetikl
 - pg-boss: Paraşüt işleri için kuyruk ve yeniden deneme (ayrı bir worker süreci)
 - Vitest
 
+## Kolay kurulum (kendi bilgisayarınızda, yazılım bilgisi gerekmez)
+
+1. [Docker Desktop](https://www.docker.com/products/docker-desktop/)'ı kurun ve açın (üst menüde balina simgesi görünmeli).
+2. GitHub'da bu sayfada **Code > Download ZIP** ile indirin, İndirilenler klasöründe çift tıklayıp açın.
+3. **Terminal**'i açın (Cmd+Boşluk, "Terminal" yazın) ve şunu yapıştırın:
+   ```
+   cd ~/Downloads/survivor-crm-main && bash kurulum.sh
+   ```
+4. Sorulara cevap verin: Paraşüt Client ID, Client Secret (yazarken görünmez), firma numarası, giriş e-postanız ve
+   Paraşüt'e yazma izni (yalnızca demo/test firmasında "evet"). İlk kurulum 5-10 dakika sürer.
+5. Bitince tarayıcıda `http://localhost:3000` açılır; ekranda yazan e-posta ve şifreyle girin.
+6. **Paraşüt bağlantısı > Paraşüt Hesabımı Bağla** ile Paraşüt'e giriş yapıp izin verin.
+
+Durdurmak: `docker compose stop` · Yeniden başlatmak / güncellemek: `bash kurulum.sh` (verileriniz silinmez).
+Ayarları değiştirmek için klasördeki `.env` dosyasını düzenleyip `bash kurulum.sh` çalıştırın.
+
 ## Kurulum (geliştirme)
 
 Gerekenler: Node.js 22+, PostgreSQL 16+.
