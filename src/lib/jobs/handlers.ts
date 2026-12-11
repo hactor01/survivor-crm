@@ -1,5 +1,6 @@
 import { ParasutError } from "@/lib/parasut/errors";
 import { importContacts, pullCustomer, pushCustomer } from "@/lib/parasut/contacts";
+import { syncProducts } from "@/lib/parasut/products";
 import { getAccessToken, getConnection } from "@/lib/parasut/tokens";
 import { recordSyncError } from "@/lib/sync-errors";
 import type { PgBoss } from "pg-boss";
@@ -54,6 +55,26 @@ export async function registerWorkers(boss: PgBoss) {
       }
     }
   });
+
+  await boss.work(QUEUES.syncProducts, async (jobs) => {
+    for (const job of jobs) {
+      if (!(await getConnection())) return; // bağlantı yoksa zamanlanmış iş sessizce geçer
+      try {
+        const summary = await syncProducts({ jobId: job.id });
+        console.log("[products] tamamlandı", summary);
+      } catch (err) {
+        await recordSyncError({
+          jobType: QUEUES.syncProducts,
+          entityType: "import",
+          entityId: "products",
+          message: err instanceof Error ? err.message : String(err),
+        });
+        rethrowIfRetryable(err);
+      }
+    }
+  });
+  // Ürünler günde 3 kez (kota dostu); ekrandan elle de başlatılabilir.
+  await boss.schedule(QUEUES.syncProducts, "0 8,13,18 * * *", {}, { tz: "Europe/Istanbul" });
 
   // Refresh token 30 gün kullanılmazsa düşer: her gün bir kez yenileyerek canlı tut.
   await boss.work(QUEUES.tokenKeepalive, async () => {

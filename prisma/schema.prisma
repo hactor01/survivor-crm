@@ -151,6 +151,32 @@ model ContactPerson {
   @@map("contact_persons")
 }
 
+// ---------- Ürünler (ana kayıt Paraşüt'te; CRM salt okur) ----------
+
+model Product {
+  id                String    @id @default(cuid())
+  parasutProductId  String    @unique @map("parasut_product_id")
+  code              String?
+  name              String
+  unit              String?
+  vatRate           Decimal   @default(20) @map("vat_rate") @db.Decimal(5, 2)
+  listPrice         Decimal?  @map("list_price") @db.Decimal(18, 4)
+  currency          String    @default("TRL") // TRL, USD, EUR, GBP
+  buyingPrice       Decimal?  @map("buying_price") @db.Decimal(18, 4)
+  buyingCurrency    String?   @map("buying_currency")
+  inventoryTracking Boolean   @default(false) @map("inventory_tracking")
+  stockCount        Decimal?  @map("stock_count") @db.Decimal(18, 4)
+  archived          Boolean   @default(false) // Paraşüt'te arşivli
+  missingInParasut  Boolean   @default(false) @map("missing_in_parasut") // son taramada Paraşüt'te bulunamadı
+  lastSyncedAt      DateTime  @map("last_synced_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  @@index([name])
+  @@index([code])
+  @@map("products")
+}
+
 // ---------- Paraşüt köprüsü ----------
 
 model ParasutConnection {

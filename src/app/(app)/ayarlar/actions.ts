@@ -63,6 +63,8 @@ export async function retrySyncErrorAction(id: string) {
     await enqueue(e.jobType as (typeof QUEUES)[keyof typeof QUEUES], { customerId: e.entityId }, e.entityId);
   } else if (e.jobType === QUEUES.importContacts) {
     await enqueue(QUEUES.importContacts, { requestedBy: user.id }, "import");
+  } else if (e.jobType === QUEUES.syncProducts) {
+    await enqueue(QUEUES.syncProducts, { requestedBy: user.id }, "products");
   }
   await db.syncError.update({ where: { id }, data: { lastAttemptAt: new Date() } });
   revalidatePath("/ayarlar/senkron-hatalari");

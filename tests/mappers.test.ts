@@ -45,3 +45,14 @@ describe("Paraşüt → CRM", () => {
     expect(Object.fromEntries(m)).toEqual({ a: "11" });
   });
 });
+
+import { productToData } from "@/lib/parasut/products";
+
+describe("Paraşüt ürün → CRM", () => {
+  it("alanları çevirir, boşlara varsayılan verir", () => {
+    expect(productToData({ id: "9", type: "products", attributes: { name: " Switch ", vat_rate: "18", list_price: 10 } })).toMatchObject({
+      parasutProductId: "9", name: "Switch", code: null, vatRate: "18.00", listPrice: "10.0000", currency: "TRL", archived: false,
+    });
+    expect(productToData({ id: "9", type: "products", attributes: {} }).name).toBe("Paraşüt ürünü #9");
+  });
+});

@@ -130,7 +130,7 @@ Notlar:
 ## Geliştirme sırası
 
 1. ✅ Müşteriler + Paraşüt bağlantısı
-2. Ürün senkronu
+2. ✅ Ürün senkronu
 3. Teklifler (Paraşüt'e kopya, "Faturala" ile faturaya dönüşüm)
 4. Sözleşmeler
 5. Fatura aktarımı
@@ -151,3 +151,15 @@ Notlar:
    Worker açık olmalıdır.
 8. Yazma testi (yalnızca test firmasında): `PARASUT_WRITES_ENABLED="true"` yapın, web ve worker'ı yeniden başlatın.
    Yeni müşteri kaydedince Paraşüt test firmasında cari oluşmalı, kartta "Paraşüt ile eşleşik" görünmelidir.
+
+## Adım 2: Ürün senkronu nasıl test edilir
+
+Ürünlerin ana kaydı Paraşüt'tedir. CRM ürünleri yalnızca okur, Paraşüt'e ürün yazmaz ve silmez.
+
+1. `npm run db:seed` örnek 5 ürün ekler. **Ürünler** menüsünde görünür.
+   Satış ve Personel alış fiyatını göremez; Finans, Muhasebe ve Yönetici görür.
+2. Paraşüt test firmasına bağlıyken **Ürünler > Paraşüt'ten güncelle**'ye basın (worker açık olmalı).
+   Paraşüt'teki tüm ürünler gelir, arşivliler **Arşivli ürünler** altında listelenir.
+3. Paraşüt'te bir ürünün fiyatını değiştirip tekrar güncelleyin: CRM'de yeni fiyat görünmelidir.
+4. Paraşüt'te bulunmayan ürünler (ör. örnek ürünler) silinmez, "Paraşüt'te bulunamadı" olarak işaretlenip arşive düşer.
+5. Otomatik güncelleme her gün 08:00, 13:00 ve 18:00'de çalışır. Her güncelleme 25 ürün başına 1 istek harcar.

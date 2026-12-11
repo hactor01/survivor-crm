@@ -102,6 +102,21 @@ async function main() {
     });
   }
 
+  // 5) Örnek ürünler. Gerçekte ürünler Paraşüt'ten gelir; bunlar yalnızca Paraşüt bağlantısı
+  // kurulmadan denemek için. İlk gerçek senkrondan sonra "Paraşüt'te bulunamadı" olarak işaretlenirler.
+  const products = [
+    { code: "HZM-DESTEK", name: "Aylık sistem destek hizmeti", unit: "Ay", vatRate: "20", listPrice: "15000", currency: "TRL" },
+    { code: "HZM-NOC", name: "7/24 NOC izleme hizmeti", unit: "Ay", vatRate: "20", listPrice: "750", currency: "USD" },
+    { code: "LIS-FW", name: "Güvenlik duvarı lisansı (1 yıl)", unit: "Adet", vatRate: "20", listPrice: "1200", currency: "USD" },
+    { code: "DON-SW24", name: "24 port yönetilebilir switch", unit: "Adet", vatRate: "20", listPrice: "42000", currency: "TRL" },
+    { code: "HZM-KURULUM", name: "Kurulum ve devreye alma", unit: "Saat", vatRate: "20", listPrice: "2500", currency: "TRL" },
+  ];
+  for (const [i, p] of products.entries()) {
+    const parasutProductId = `ornek-${i + 1}`;
+    if (await db.product.findUnique({ where: { parasutProductId } })) continue;
+    await db.product.create({ data: { ...p, parasutProductId, lastSyncedAt: new Date() } });
+  }
+
   printResult(created);
 }
 

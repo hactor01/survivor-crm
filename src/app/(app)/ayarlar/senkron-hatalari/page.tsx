@@ -11,6 +11,7 @@ const JOB_LABELS: Record<string, string> = {
   "parasut.customer.pull": "Paraşüt → Müşteri (bakiye)",
   "parasut.contacts.import": "Cari içe aktarım",
   "parasut.token.keepalive": "Token yenileme",
+  "parasut.products.sync": "Ürün senkronu",
 };
 
 export default async function SyncErrorsPage(props: PageProps<"/ayarlar/senkron-hatalari">) {

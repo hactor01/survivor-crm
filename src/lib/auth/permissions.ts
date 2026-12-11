@@ -6,6 +6,8 @@ export const PERMISSIONS = {
   "customers.archive": "Müşteri arşivleme",
   "customers.finance.read": "Müşterinin Paraşüt bakiyesini görme",
   "kvkk.manage": "KVKK silme taleplerini yönetme",
+  "products.read": "Ürün listesini görme",
+  "products.cost.read": "Ürün alış fiyatını görme",
   "parasut.connect": "Paraşüt bağlantısını kurma",
   "parasut.sync": "Paraşüt senkronunu başlatma",
   "sync_errors.manage": "Senkron hatalarını görme ve yeniden deneme",
@@ -23,12 +25,12 @@ export const DEFAULT_ROLES: { key: string; name: string; permissions: Permission
   {
     key: "satis",
     name: "Satış",
-    permissions: ["customers.read.own", "customers.write"],
+    permissions: ["customers.read.own", "customers.write", "products.read"],
   },
   {
     key: "finans",
     name: "Finans",
-    permissions: ["customers.read.all", "customers.finance.read"],
+    permissions: ["customers.read.all", "customers.finance.read", "products.read", "products.cost.read"],
   },
   {
     key: "muhasebe",
@@ -37,11 +39,13 @@ export const DEFAULT_ROLES: { key: string; name: string; permissions: Permission
       "customers.read.all",
       "customers.write",
       "customers.finance.read",
+      "products.read",
+      "products.cost.read",
       "parasut.sync",
       "sync_errors.manage",
     ],
   },
-  { key: "personel", name: "Personel", permissions: ["customers.read.all"] },
+  { key: "personel", name: "Personel", permissions: ["customers.read.all", "products.read"] },
 ];
 
 export function hasPermission(perms: readonly string[], p: Permission): boolean {
