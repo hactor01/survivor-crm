@@ -41,7 +41,12 @@ CRM, Paraşüt API v4 ile konuşur: fatura kesmez, yalnızca Paraşüt'te tetikl
 CRM yerel https ile `https://crm.survivorbilisim.com` adresinde açılır (tarayıcı bir kez sertifika uyarısı gösterir).
 Geri almak için `bash yerel-https.sh kapat`. Canlı sunucuya geçmeden önce mutlaka kapatın.
 
-Durdurmak: `docker compose stop` · Yeniden başlatmak / güncellemek: `bash kurulum.sh` (verileriniz silinmez).
+Durdurmak: `docker compose stop` · Yeniden başlatmak: `bash kurulum.sh` (verileriniz silinmez).
+
+Yeni sürüme güncellemek (ayarlarınız ve verileriniz korunur):
+```
+cd ~/Downloads && curl -fsSL -o crm.zip https://codeload.github.com/hactor01/survivor-crm/zip/refs/heads/main && unzip -oq crm.zip && rm crm.zip && cd survivor-crm-main && bash kurulum.sh
+```
 Ayarları değiştirmek için klasördeki `.env` dosyasını düzenleyip `bash kurulum.sh` çalıştırın.
 
 ## Kurulum (geliştirme)

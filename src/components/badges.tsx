@@ -7,7 +7,7 @@ const SYNC: Record<string, [string, string]> = {
 
 export function SyncBadge({ status }: { status: string }) {
   const [label, cls] = SYNC[status] ?? [status, "bg-zinc-100"];
-  return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{label}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ring-current/10 ${cls}`}>{label}</span>;
 }
 
 export function Badge({ children, tone = "zinc" }: { children: React.ReactNode; tone?: "zinc" | "green" | "amber" | "red" }) {
@@ -17,5 +17,5 @@ export function Badge({ children, tone = "zinc" }: { children: React.ReactNode; 
     amber: "bg-amber-100 text-amber-800",
     red: "bg-red-100 text-red-800",
   }[tone];
-  return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ring-current/10 ${cls}`}>{children}</span>;
 }
