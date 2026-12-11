@@ -2,14 +2,14 @@ import { can, requireUser } from "@/lib/auth/current-user";
 import { logout } from "../giris/actions";
 import { SideNav, type NavEntry } from "./_nav/side-nav";
 
-type Leaf = { href: string; label: string; show: boolean };
+type Leaf = { href: string; label: string; show: boolean; icon?: NavEntry["icon"]; soon?: boolean };
 type Entry = Omit<NavEntry, "children"> & { show?: boolean; children?: Leaf[] };
 
 /** Yetkiye göre görünür menü: boş grup gizlenir, tek alt öğeli grup doğrudan bağlantı olur. */
 function build(entries: Entry[]): NavEntry[] {
   return entries.flatMap((e): NavEntry[] => {
     if (!e.children) return e.show === false ? [] : [{ key: e.key, label: e.label, icon: e.icon, href: e.href }];
-    const kids = e.children.filter((c) => c.show).map(({ href, label }) => ({ href, label }));
+    const kids = e.children.filter((c) => c.show).map(({ href, label, icon, soon }) => ({ href, label, icon, soon }));
     if (!kids.length) return [];
     return [{ key: e.key, label: e.label, icon: e.icon, children: kids }];
   });
@@ -17,20 +17,47 @@ function build(entries: Entry[]): NavEntry[] {
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
+  const finance = can(user, "customers.finance.read");
+  const soon = (key: string, label: string, show = finance): Leaf => ({ href: `/yakinda/${key}`, label, icon: "chart", soon: true, show });
   const main = build([
     { key: "ozet", label: "Güncel durum", icon: "dashboard", href: "/" },
-    { key: "musteriler", label: "Müşteriler", icon: "users", href: "/musteriler", show: can(user, "customers.read.all") || can(user, "customers.read.own") },
     {
       key: "satislar",
       label: "Satışlar",
-      icon: "trend",
+      icon: "download",
       children: [
-        { href: "/teklifler", label: "Teklifler", show: can(user, "quotes.read.all") || can(user, "quotes.read.own") },
-        { href: "/sozlesmeler", label: "Sözleşmeler", show: can(user, "contracts.read.all") || can(user, "contracts.read.own") || can(user, "contracts.hr") },
-        { href: "/faturalar", label: "Faturalar", show: can(user, "invoices.create") || can(user, "invoices.send") },
+        { href: "/teklifler", label: "Teklifler", icon: "file", show: can(user, "quotes.read.all") || can(user, "quotes.read.own") },
+        { href: "/faturalar", label: "Faturalar", icon: "invoice", show: can(user, "invoices.create") || can(user, "invoices.send") },
+        { href: "/musteriler", label: "Müşteriler", icon: "building", show: can(user, "customers.read.all") || can(user, "customers.read.own") },
+        { href: "/sozlesmeler", label: "Sözleşmeler", icon: "contract", show: can(user, "contracts.read.all") || can(user, "contracts.read.own") || can(user, "contracts.hr") },
+        soon("satislar-raporu", "Satışlar Raporu", finance || can(user, "quotes.read.all")),
+        soon("tahsilatlar-raporu", "Tahsilatlar Raporu"),
+        soon("gelir-gider-raporu", "Gelir Gider Raporu"),
       ],
     },
-    { key: "urunler", label: "Ürünler", icon: "box", href: "/urunler", show: can(user, "products.read") },
+    {
+      key: "giderler",
+      label: "Giderler",
+      icon: "upload",
+      children: [soon("gider-faturalari", "Gider Faturaları"), soon("tedarikciler", "Tedarikçiler"), soon("giderler-raporu", "Giderler Raporu")],
+    },
+    {
+      key: "nakit",
+      label: "Nakit",
+      icon: "cash",
+      children: [soon("kasa-banka", "Kasa ve Bankalar"), soon("tahsilatlar", "Tahsilatlar"), soon("odemeler", "Ödemeler")],
+    },
+    {
+      key: "stok",
+      label: "Stok",
+      icon: "boxes",
+      children: [
+        { href: "/urunler", label: "Ürünler", icon: "box", show: can(user, "products.read") },
+        soon("stok-durumu", "Stok Durumu", can(user, "products.read")),
+        soon("depolar", "Depolar", can(user, "products.read")),
+        soon("stok-hareketleri", "Stok Hareketleri", can(user, "products.read")),
+      ],
+    },
     {
       key: "parasut",
       label: "Paraşüt",

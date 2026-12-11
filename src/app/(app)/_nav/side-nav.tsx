@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/icons";
 
 export type { IconName };
-export type NavLeaf = { href: string; label: string };
+export type NavLeaf = { href: string; label: string; icon?: IconName; soon?: boolean };
 export type NavEntry = { key: string; label: string; icon: IconName; href?: string; children?: NavLeaf[] };
 
 function isActive(pathname: string, href: string) {
@@ -89,10 +89,15 @@ export function SideNav({ main, bottom, userLine, logout }: { main: NavEntry[]; 
                   <Link
                     href={c.href}
                     aria-current={a ? "page" : undefined}
-                    className={`flex items-center gap-3 py-2.5 pl-16 pr-6 text-sm transition ${a ? "font-semibold text-white" : "text-zinc-400 hover:text-white"}`}
+                    className={`flex items-center gap-3 py-2.5 pl-14 pr-5 text-sm transition ${a ? "font-semibold text-white" : "text-zinc-400 hover:text-white"}`}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${a ? "bg-indigo-400" : "bg-zinc-600"}`} aria-hidden />
-                    {c.label}
+                    {c.icon ? (
+                      <Icon name={c.icon} className={`h-4 w-4 ${a ? "text-indigo-300" : "text-zinc-500"}`} />
+                    ) : (
+                      <span className={`h-1.5 w-1.5 rounded-full ${a ? "bg-indigo-400" : "bg-zinc-600"}`} aria-hidden />
+                    )}
+                    <span className="truncate">{c.label}</span>
+                    {c.soon && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" title="Yakında" aria-label="Yakında" />}
                   </Link>
                 </li>
               );
