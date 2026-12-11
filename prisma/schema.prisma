@@ -1,0 +1,255 @@
+// Survivor CRM veritabanı şeması
+// Adım 1: kullanıcılar, roller, müşteriler, Paraşüt bağlantısı, kayıtlar.
+// Sonraki adımlar (ürün, teklif, sözleşme, fatura, ticket) yeni migration'larla eklenir.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Kullanıcı ve yetki ----------
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique // yonetici, satis, finans, muhasebe, personel
+  name        String
+  isSystem    Boolean          @default(false) @map("is_system")
+  permissions RolePermission[]
+  users       User[]
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId     String @map("role_id")
+  permission String
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permission])
+  @@map("role_permissions")
+}
+
+model User {
+  id             String     @id @default(cuid())
+  name           String
+  email          String     @unique
+  passwordHash   String     @map("password_hash")
+  roleId         String     @map("role_id")
+  role           Role       @relation(fields: [roleId], references: [id])
+  active         Boolean    @default(true)
+  lastLoginAt    DateTime?  @map("last_login_at")
+  sessions       Session[]
+  ownedCustomers Customer[] @relation("CustomerOwner")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id // oturum token'ının SHA-256 özeti; token'ın kendisi saklanmaz
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  userAgent String?  @map("user_agent")
+  ip        String?
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// ---------- Müşteriler ----------
+
+enum CustomerType {
+  COMPANY
+  PERSON
+}
+
+enum SyncStatus {
+  NOT_SYNCED
+  PENDING
+  SYNCED
+  ERROR
+}
+
+enum EDocType {
+  E_INVOICE
+  E_ARCHIVE
+}
+
+model Customer {
+  id               String          @id @default(cuid())
+  type             CustomerType    @default(COMPANY)
+  title            String // unvan veya ad soyad
+  shortName        String?         @map("short_name")
+  taxNumber        String?         @unique @map("tax_number") // VKN (10) veya TCKN (11)
+  taxOffice        String?         @map("tax_office")
+  address          String?
+  city             String?
+  district         String?
+  postalCode       String?         @map("postal_code")
+  country          String?         @default("Türkiye")
+  isAbroad         Boolean         @default(false) @map("is_abroad")
+  email            String?
+  phone            String?
+  notes            String?
+  ownerId          String?         @map("owner_id")
+  owner            User?           @relation("CustomerOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  contactPersons   ContactPerson[]
+
+  // Paraşüt eşlemesi
+  parasutContactId String?         @unique @map("parasut_contact_id")
+  syncStatus       SyncStatus      @default(NOT_SYNCED) @map("sync_status")
+  lastSyncedAt     DateTime?       @map("last_synced_at")
+  lastSyncError    String?         @map("last_sync_error")
+  balanceTrl       Decimal?        @map("balance_trl") @db.Decimal(18, 2)
+  balanceUsd       Decimal?        @map("balance_usd") @db.Decimal(18, 2)
+  balanceEur       Decimal?        @map("balance_eur") @db.Decimal(18, 2)
+  balanceFetchedAt DateTime?       @map("balance_fetched_at")
+  eDocType         EDocType?       @map("e_doc_type")
+  eDocCheckedAt    DateTime?       @map("e_doc_checked_at")
+
+  // KVKK
+  kvkkConsent      Boolean         @default(false) @map("kvkk_consent")
+  kvkkConsentAt    DateTime?       @map("kvkk_consent_at")
+  kvkkConsentText  String?         @map("kvkk_consent_text")
+  anonymizedAt     DateTime?       @map("anonymized_at")
+  deletionRequests DataDeletionRequest[]
+
+  archivedAt       DateTime?       @map("archived_at")
+  createdById      String?         @map("created_by")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  @@index([ownerId])
+  @@index([title])
+  @@map("customers")
+}
+
+model ContactPerson {
+  id                     String   @id @default(cuid())
+  customerId             String   @map("customer_id")
+  customer               Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name                   String
+  title                  String?
+  email                  String?
+  phone                  String?
+  notes                  String?
+  isPrimary              Boolean  @default(false) @map("is_primary")
+  parasutContactPersonId String?  @unique @map("parasut_contact_person_id")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  @@index([customerId])
+  @@map("contact_persons")
+}
+
+// ---------- Paraşüt köprüsü ----------
+
+model ParasutConnection {
+  id              Int      @id @default(1) // tek satır
+  companyId       String   @map("company_id")
+  accessTokenEnc  String   @map("access_token_enc")
+  refreshTokenEnc String   @map("refresh_token_enc")
+  accessExpiresAt DateTime @map("access_expires_at")
+  refreshedAt     DateTime @map("refreshed_at") // refresh token 30 gün kullanılmazsa düşer
+  connectedById   String?  @map("connected_by")
+  connectedEmail  String?  @map("connected_email")
+  connectedAt     DateTime @default(now()) @map("connected_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("parasut_connection")
+}
+
+model OAuthState {
+  state        String   @id
+  codeVerifier String   @map("code_verifier")
+  userId       String   @map("user_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("oauth_states")
+}
+
+// ---------- Kayıt ve senkron ----------
+
+model ApiLog {
+  id           BigInt   @id @default(autoincrement())
+  method       String
+  path         String
+  requestBody  Json?    @map("request_body") // kişisel veriler maskeli
+  status       Int?
+  responseBody Json?    @map("response_body") // kişisel veriler maskeli
+  error        String?
+  durationMs   Int      @map("duration_ms")
+  jobId        String?  @map("job_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("api_logs")
+}
+
+model SyncError {
+  id            String    @id @default(cuid())
+  jobType       String    @map("job_type")
+  entityType    String    @map("entity_type")
+  entityId      String    @map("entity_id")
+  message       String
+  payload       Json?
+  attempts      Int       @default(1)
+  lastAttemptAt DateTime  @default(now()) @map("last_attempt_at")
+  resolvedAt    DateTime? @map("resolved_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([resolvedAt])
+  @@map("sync_errors")
+}
+
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  userId    String?  @map("user_id")
+  entity    String
+  entityId  String   @map("entity_id")
+  action    String // create, update, delete, anonymize, login, ...
+  changes   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ---------- KVKK ve ayarlar ----------
+
+enum DeletionStatus {
+  PENDING
+  COMPLETED
+  REJECTED
+}
+
+model DataDeletionRequest {
+  id            String         @id @default(cuid())
+  customerId    String         @map("customer_id")
+  customer      Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  requestedById String         @map("requested_by")
+  reason        String?
+  status        DeletionStatus @default(PENDING)
+  completedAt   DateTime?      @map("completed_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  @@map("data_deletion_requests")
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}

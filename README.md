@@ -1,0 +1,153 @@
+# Survivor CRM
+
+Survivor Bilişim için web tabanlı CRM. Müşteri, satış, teklif, sözleşme, envanter ve destek
+süreçleri CRM'de yönetilir. Fatura, tahsilat ve muhasebe kayıtları **Paraşüt**'te kalır.
+CRM, Paraşüt API v4 ile konuşur: fatura kesmez, yalnızca Paraşüt'te tetikler ve durumu geri okur.
+
+## Değişmez kurallar
+
+- **CRM, Paraşüt'ten asla veri silmez.** İstemcide silme metodu yoktur; `src/lib/parasut/guard.ts`
+  her isteği kontrol eder ve DELETE isteklerini durdurur. CRM'de bir kayıt silinir ya da arşivlenirse
+  bu Paraşüt'e yansımaz.
+- **Tek istisna:** CRM'de bir teklif silinirse, kullanıcı onay penceresinde onaylarsa ve teklif
+  henüz faturalanmamışsa, Paraşüt'teki kopyası (`sales_offers/{id}`) da silinir.
+  Faturalanmış bir teklif silinemez, yalnızca arşivlenir. Bu işlem adım 3'te (Teklifler) gelecek.
+- **Yazma kilidi:** `PARASUT_WRITES_ENABLED="false"` iken CRM Paraşüt'e hiçbir şey yazmaz, yalnızca okur.
+  Gerçek firmada `true` yapılmadan önce test firmasında deneme yapılmalı ve onay alınmalıdır.
+- Müşteri şifreleri CRM'de tutulmaz.
+
+## Teknoloji
+
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- PostgreSQL 16 + Prisma 7
+- pg-boss: Paraşüt işleri için kuyruk ve yeniden deneme (ayrı bir worker süreci)
+- Vitest
+
+## Kurulum (geliştirme)
+
+Gerekenler: Node.js 22+, PostgreSQL 16+.
+
+```bash
+# 1. Bağımlılıklar
+npm install
+
+# 2. Veritabanı (örnek)
+sudo -u postgres psql -c "CREATE USER crm WITH PASSWORD 'crm' CREATEDB;"
+sudo -u postgres psql -c "CREATE DATABASE survivor_crm OWNER crm;"
+
+# 3. Ortam değişkenleri
+cp .env.example .env
+openssl rand -base64 32   # çıkan değeri .env içindeki ENCRYPTION_KEY'e yazın
+
+# 4. Tablolar ve örnek veri
+npm run db:migrate
+npm run db:seed           # oluşturulan kullanıcıların şifrelerini ekrana yazar, not alın
+
+# 5. Çalıştırma (iki ayrı terminal)
+npm run dev               # web: http://localhost:3000
+npm run worker            # Paraşüt kuyruğu
+```
+
+Worker çalışmazsa Paraşüt işleri kuyrukta bekler. Web tarafı çalışmaya devam eder.
+
+### Komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `npm run dev` | Geliştirme sunucusu |
+| `npm run build` / `npm start` | Canlı derleme ve çalıştırma |
+| `npm run worker` | Paraşüt kuyruk işçisi |
+| `npm run db:migrate` | Geliştirmede migration oluşturur ve uygular |
+| `npm run db:deploy` | Canlıda migration'ları uygular |
+| `npm run db:seed` | Roller, yönetici ve örnek veriler |
+| `npm test` | Birim testleri |
+| `npm run test:db` | Veritabanı testleri dahil tüm testler (`survivor_crm_test` veritabanı gerekir) |
+| `npm run typecheck` / `npm run lint` | Tip ve kod kontrolü |
+
+## Ortam değişkenleri (.env)
+
+| Değişken | Açıklama |
+|---|---|
+| `DATABASE_URL` | PostgreSQL bağlantısı |
+| `APP_URL` | Uygulamanın dış adresi, ör. `https://crm.survivorbilisim.com` |
+| `ENCRYPTION_KEY` | 32 bayt base64. Paraşüt token'larını şifreler. Değişirse Paraşüt'e yeniden bağlanmak gerekir |
+| `PARASUT_CLIENT_ID` | Paraşüt geliştirici portalındaki Client ID |
+| `PARASUT_CLIENT_SECRET` | Paraşüt geliştirici portalındaki Client Secret |
+| `PARASUT_REDIRECT_URI` | Geri dönüş adresi. Başvuruda yazılanla **birebir** aynı olmalı |
+| `PARASUT_COMPANY_ID` | Paraşüt firma numarası (Paraşüt'e girince adres çubuğundaki sayı) |
+| `PARASUT_API_BASE` | `https://api.parasut.com` |
+| `PARASUT_AUTH_BASE` | `https://id.parasut.com` |
+| `PARASUT_RATE_LIMIT_PER_10S` | 10 saniyedeki istek sınırı (Temel paket: 10) |
+| `PARASUT_WRITES_ENABLED` | `"true"` olmadıkça Paraşüt'e yazılmaz |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | İsteğe bağlı. Seed'in oluşturacağı yönetici. Şifre boşsa rastgele üretilir |
+| `SEED_SAMPLE_DATA` | `"false"` ise seed yalnızca rolleri ve yöneticiyi oluşturur (canlı için) |
+
+`.env` dosyası git'e gönderilmez.
+
+## Paraşüt API erişimi nasıl alınır
+
+1. **Ayrı bir test firması açın.** Geliştirme ve denemeler bu firmada yapılır. Gerçek firmaya yazmadan önce
+   onay alınır.
+2. **Geliştirici hesabı:** <https://devhub.parasut.com> adresinde Paraşüt kullanıcınızla giriş yapın.
+3. **Uygulama başvurusu:** "Uygulamalarım" bölümünden yeni uygulama oluşturun.
+   - Paket: **Temel** (ücretsiz). Limitler: 10 saniyede 10 istek, ayda 25.000 istek, 1 firma.
+   - Geri dönüş adresleri (en fazla 3; başvuru gönderildikten sonra **değiştirilemez**):
+     1. `http://localhost:3000/parasut/callback` (geliştirme)
+     2. `https://crm.survivorbilisim.com/parasut/callback` (canlı)
+     3. Gerekirse yedek bir adres
+4. Onaydan sonra **Client ID** ve **Client Secret** değerlerini `.env` dosyasına yazın.
+5. **Kullanıcı yetkisi:** Paraşüt > Ayarlar > Kullanıcılar bölümünde bağlantıyı kuracak kullanıcıda
+   **"Uygulama Entegrasyonları"** yetkisini açın. Bu yetki varsayılan olarak kapalıdır, kapalıysa API 403 hatası verir.
+   Bu iş için ayrı bir entegrasyon kullanıcısı açmanız önerilir.
+6. `PARASUT_COMPANY_ID` değerine firma numarasını yazın.
+7. CRM'de **Ayarlar > Paraşüt bağlantısı > Paraşüt Hesabımı Bağla**'ya tıklayın, Paraşüt'te izin verin.
+   Ardından **Bağlantıyı test et** ile yetkiyi doğrulayın.
+
+Notlar:
+- Temel paket tek firmaya izin verir. Hem test hem gerçek firma için iki ayrı uygulama gerekebilir;
+  devhubdestek@parasut.com adresine sorulabilir.
+- Erişim token'ı 5 dakikada bir yenilenir. Yenileme token'ı 30 gün kullanılmazsa geçersiz olur.
+  Worker her gece 04:00'te token'ı yeniler, bu yüzden worker sürekli çalışmalıdır.
+- Webhook yalnızca Pro pakette var. CRM bu yüzden Paraşüt'ten periyodik okuma yapar.
+
+## Paraşüt bağlantısı nasıl çalışır
+
+- OAuth 2.0 Authorization Code + PKCE. Token'lar veritabanında AES-256-GCM ile şifreli tutulur.
+- Her Paraşüt isteği `api_logs` tablosuna yazılır. Kişisel veriler ve token'lar maskelenir.
+- İstekler 10 sn / 10 istek sınırına uyar. 429 yanıtında beklenip yeniden denenir.
+- Kuyruktaki işler hata alırsa artan aralıklarla 5 kez yeniden denenir. Kalıcı hatalar
+  **Senkron hataları** ekranına düşer ve oradan yeniden denenebilir.
+
+## Canlıya alma (özet)
+
+- Sunucuda PostgreSQL, Node.js 22 ve bir ters vekil (nginx veya Caddy) ile HTTPS kurulmalıdır.
+  `crm.survivorbilisim.com` alt alan adı sunucuya yönlendirilir, SSL sertifikası (ör. Let's Encrypt) alınır.
+- `.env`: `APP_URL=https://crm.survivorbilisim.com`,
+  `PARASUT_REDIRECT_URI=https://crm.survivorbilisim.com/parasut/callback`, `SEED_SAMPLE_DATA=false`.
+- `npm ci && npm run db:deploy && npm run db:seed && npm run build`
+- `npm start` (web) ve `npm run worker` (kuyruk) iki ayrı servis olarak çalıştırılır (systemd veya pm2).
+
+## Geliştirme sırası
+
+1. ✅ Müşteriler + Paraşüt bağlantısı
+2. Ürün senkronu
+3. Teklifler (Paraşüt'e kopya, "Faturala" ile faturaya dönüşüm)
+4. Sözleşmeler
+5. Fatura aktarımı
+6. Geri okuma ve Dashboard
+7. Destek talepleri (NOC, SOC, sistem destek, network destek)
+8. Stok ve tüm faturalar
+
+## Adım 1: nasıl test edilir
+
+1. Kurulumu yapın, `npm run db:seed` çıktısındaki yönetici bilgisiyle giriş yapın.
+2. **Müşteriler > Yeni müşteri** ile bir firma ekleyin. Geçersiz VKN ve aynı VKN ile ikinci kayıt reddedilmelidir.
+3. Müşteri kartında yetkili kişi ekleyin, düzenleyin, kaldırın. **Son değişiklikler** bölümünde kim, neyi, ne zaman değiştirdi görünür.
+4. `satis1@survivor.local` ile giriş yapın: yalnızca kendisine atanmış müşterileri görmeli, ayar ekranlarına girememelidir.
+5. **Kullanıcılar ve roller** ekranında yeni kullanıcı ekleyin, rol yetkilerini değiştirin.
+6. KVKK: müşteri kartından silme talebi açın, **KVKK talepleri** ekranından anonimleştirin. Paraşüt'e dokunulmaz.
+7. Paraşüt (test firması): `.env`'e test uygulamasının bilgilerini yazın, **Paraşüt bağlantısı** ekranından bağlanın,
+   **Bağlantıyı test et**'e basın, ardından **İçe aktarımı başlat** ile carileri çekin (yalnızca okur).
+   Worker açık olmalıdır.
+8. Yazma testi (yalnızca test firmasında): `PARASUT_WRITES_ENABLED="true"` yapın, web ve worker'ı yeniden başlatın.
+   Yeni müşteri kaydedince Paraşüt test firmasında cari oluşmalı, kartta "Paraşüt ile eşleşik" görünmelidir.
