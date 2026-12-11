@@ -51,6 +51,9 @@ export default async function CustomerDetail(props: PageProps<"/musteriler/[id]"
             {(can(user, "quotes.read.all") || can(user, "quotes.read.own")) && (
               <Link href={`/teklifler?q=${encodeURIComponent(c.title)}`} className="btn-secondary">Teklifleri</Link>
             )}
+            {(can(user, "contracts.read.all") || can(user, "contracts.read.own")) && (
+              <Link href={`/sozlesmeler?q=${encodeURIComponent(c.title)}`} className="btn-secondary">Sözleşmeleri</Link>
+            )}
             {canEdit && <Link href={`/musteriler/${c.id}/duzenle`} className="btn">Düzenle</Link>}
             {can(user, "customers.archive") && (
               <form action={archiveAction.bind(null, c.id, !c.archivedAt)}>

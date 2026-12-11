@@ -36,19 +36,21 @@ model RolePermission {
 }
 
 model User {
-  id             String     @id @default(cuid())
-  name           String
-  email          String     @unique
-  passwordHash   String     @map("password_hash")
-  roleId         String     @map("role_id")
-  role           Role       @relation(fields: [roleId], references: [id])
-  active         Boolean    @default(true)
-  lastLoginAt    DateTime?  @map("last_login_at")
-  sessions       Session[]
-  ownedCustomers Customer[] @relation("CustomerOwner")
-  ownedQuotes    Quote[]    @relation("QuoteOwner")
-  createdAt      DateTime   @default(now()) @map("created_at")
-  updatedAt      DateTime   @updatedAt @map("updated_at")
+  id                String     @id @default(cuid())
+  name              String
+  email             String     @unique
+  passwordHash      String     @map("password_hash")
+  roleId            String     @map("role_id")
+  role              Role       @relation(fields: [roleId], references: [id])
+  active            Boolean    @default(true)
+  lastLoginAt       DateTime?  @map("last_login_at")
+  sessions          Session[]
+  ownedCustomers    Customer[] @relation("CustomerOwner")
+  ownedQuotes       Quote[]    @relation("QuoteOwner")
+  employeeContracts Contract[] @relation("ContractEmployee")
+  ownedContracts    Contract[] @relation("ContractOwner")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -124,6 +126,7 @@ model Customer {
   anonymizedAt     DateTime?             @map("anonymized_at")
   deletionRequests DataDeletionRequest[]
   quotes           Quote[]
+  contracts        Contract[]
 
   archivedAt  DateTime? @map("archived_at")
   createdById String?   @map("created_by")
@@ -228,14 +231,15 @@ model Quote {
   invoicedAt       DateTime? @map("invoiced_at")
   parasutInvoiceId String?   @map("parasut_invoice_id")
 
-  acceptedAt     DateTime? @map("accepted_at")
-  acceptedByName String?   @map("accepted_by_name")
-  rejectedAt     DateTime? @map("rejected_at")
-  rejectReason   String?   @map("reject_reason")
-  archivedAt     DateTime? @map("archived_at")
-  createdById    String?   @map("created_by")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
+  acceptedAt     DateTime?  @map("accepted_at")
+  acceptedByName String?    @map("accepted_by_name")
+  rejectedAt     DateTime?  @map("rejected_at")
+  rejectReason   String?    @map("reject_reason")
+  archivedAt     DateTime?  @map("archived_at")
+  createdById    String?    @map("created_by")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+  contracts      Contract[]
 
   @@index([customerId])
   @@index([ownerId])
@@ -290,6 +294,148 @@ model NumberSequence {
 
   @@id([key, year])
   @@map("number_sequences")
+}
+
+// ---------- Sözleşmeler ----------
+
+enum CounterpartyKind {
+  CUSTOMER
+  EMPLOYEE
+}
+
+enum ContractStatus {
+  DRAFT // Taslak
+  SENT // İmzaya gönderildi
+  SIGNED // İmzalandı / yürürlükte
+  EXPIRED // Süresi doldu
+  TERMINATED // Feshedildi
+}
+
+enum BillingPeriod {
+  NONE
+  ONE_TIME
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum InstallmentStatus {
+  PLANNED
+  INVOICED
+  CANCELLED
+}
+
+model ContractType {
+  id           String             @id @default(cuid())
+  key          String             @unique
+  name         String
+  counterparty CounterpartyKind   @default(CUSTOMER)
+  isHr         Boolean            @default(false) @map("is_hr") // personel sözleşmeleri: yalnızca İK yetkisi görür
+  active       Boolean            @default(true)
+  templates    ContractTemplate[]
+  contracts    Contract[]
+  createdAt    DateTime           @default(now()) @map("created_at")
+
+  @@map("contract_types")
+}
+
+model ContractTemplate {
+  id          String       @id @default(cuid())
+  typeId      String       @map("type_id")
+  type        ContractType @relation(fields: [typeId], references: [id])
+  name        String
+  version     Int          @default(1)
+  body        String // {{musteri_unvan}} gibi değişkenler içerir
+  active      Boolean      @default(true)
+  contracts   Contract[]
+  createdById String?      @map("created_by")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@map("contract_templates")
+}
+
+model Contract {
+  id                String            @id @default(cuid())
+  number            String            @unique // SZL-2026-0001
+  typeId            String            @map("type_id")
+  type              ContractType      @relation(fields: [typeId], references: [id])
+  templateId        String?           @map("template_id")
+  template          ContractTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  templateVersion   Int?              @map("template_version")
+  counterparty      CounterpartyKind
+  customerId        String?           @map("customer_id")
+  customer          Customer?         @relation(fields: [customerId], references: [id])
+  employeeId        String?           @map("employee_id")
+  employee          User?             @relation("ContractEmployee", fields: [employeeId], references: [id])
+  quoteId           String?           @map("quote_id")
+  quote             Quote?            @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  title             String
+  body              String // şablondan üretilen, taslakta düzenlenebilen metin
+  status            ContractStatus    @default(DRAFT)
+  startDate         DateTime?         @map("start_date") @db.Date
+  endDate           DateTime?         @map("end_date") @db.Date
+  autoRenew         Boolean           @default(false) @map("auto_renew")
+  noticeDays        Int               @default(30) @map("notice_days") // bitişten kaç gün önce uyarılsın
+  amount            Decimal?          @db.Decimal(18, 2) // dönem tutarı (KDV hariç)
+  currency          String            @default("TRL")
+  vatRate           Decimal           @default(20) @map("vat_rate") @db.Decimal(5, 2)
+  billingPeriod     BillingPeriod     @default(NONE) @map("billing_period")
+  signedAt          DateTime?         @map("signed_at") @db.Date
+  terminatedAt      DateTime?         @map("terminated_at") @db.Date
+  terminationReason String?           @map("termination_reason")
+  ownerId           String?           @map("owner_id")
+  owner             User?             @relation("ContractOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  installments      Installment[]
+  archivedAt        DateTime?         @map("archived_at")
+  createdById       String?           @map("created_by")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  @@index([customerId])
+  @@index([employeeId])
+  @@index([endDate])
+  @@map("contracts")
+}
+
+/**
+ * Sözleşme ödeme planı kalemi. Faturalama 5. adımda (invoice_requests) yapılır.
+ */
+model Installment {
+  id          String            @id @default(cuid())
+  contractId  String            @map("contract_id")
+  contract    Contract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  dueDate     DateTime          @map("due_date") @db.Date
+  description String
+  amount      Decimal           @db.Decimal(18, 2) // KDV hariç
+  currency    String
+  vatRate     Decimal           @map("vat_rate") @db.Decimal(5, 2)
+  status      InstallmentStatus @default(PLANNED)
+  createdAt   DateTime          @default(now()) @map("created_at")
+
+  @@index([contractId])
+  @@index([dueDate, status])
+  @@map("installments")
+}
+
+/**
+ * Yüklenen belgeler (imzalı sözleşme vb.). Dosyanın kendisi FILE_STORAGE_DIR altında durur.
+ */
+model StoredFile {
+  id           String   @id @default(cuid())
+  entityType   String   @map("entity_type") // contract, quote, customer
+  entityId     String   @map("entity_id")
+  kind         String   @default("attachment") // signed, attachment
+  name         String
+  mime         String
+  size         Int
+  sha256       String
+  storageKey   String   @unique @map("storage_key")
+  uploadedById String?  @map("uploaded_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@map("files")
 }
 
 // ---------- Paraşüt köprüsü ----------

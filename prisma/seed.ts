@@ -37,6 +37,37 @@ async function main() {
     created.push({ email: adminEmail, password: process.env.SEED_ADMIN_PASSWORD ? "(SEED_ADMIN_PASSWORD)" : password, role: "Yönetici" });
   }
 
+  // 2b) Sözleşme şablon iskeletleri (hukuki metin içermez; metin eklenene kadar imzaya gönderilemez)
+  const types = await db.contractType.findMany({ include: { _count: { select: { templates: true } } } });
+  for (const t of types) {
+    if (t._count.templates > 0) continue;
+    const party = t.counterparty === "EMPLOYEE"
+      ? "{{calisan_ad}} (bundan sonra \"Çalışan\" olarak anılacaktır)"
+      : "{{musteri_unvan}}, {{musteri_adres}}, {{musteri_vergi_dairesi}} V.D. {{musteri_vkn}} (bundan sonra \"Müşteri\" olarak anılacaktır)";
+    await db.contractTemplate.create({
+      data: {
+        typeId: t.id,
+        name: `${t.name} (iskelet)`,
+        body: [
+          "# Taraflar",
+          "{{sirket_unvan}}, {{sirket_adres}}, {{sirket_vergi_dairesi}} V.D. {{sirket_vkn}} (bundan sonra \"Şirket\" olarak anılacaktır) ile",
+          party,
+          "arasında aşağıdaki şartlarla {{bugun}} tarihinde imzalanmıştır.",
+          "",
+          "# Süre",
+          "Sözleşme {{baslangic_tarihi}} tarihinde başlar, {{bitis_tarihi}} tarihinde sona erer.",
+          "",
+          "# Sözleşme metni",
+          "{{metin_eklenecek}}",
+          "",
+          "# İmzalar",
+          "Şirket: {{sirket_unvan}}",
+          t.counterparty === "EMPLOYEE" ? "Çalışan: {{calisan_ad}}" : "Müşteri: {{musteri_unvan}} – Yetkili: {{musteri_yetkili}}",
+        ].join("\n"),
+      },
+    });
+  }
+
   // 3) Örnek kullanıcılar (yalnızca geliştirme için; SEED_SAMPLE_DATA=false ile kapatılır)
   const sample = process.env.SEED_SAMPLE_DATA !== "false";
   if (!sample) return printResult(created);

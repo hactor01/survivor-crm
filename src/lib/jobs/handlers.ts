@@ -1,6 +1,7 @@
 import { ParasutError } from "@/lib/parasut/errors";
 import { importContacts, pullCustomer, pushCustomer } from "@/lib/parasut/contacts";
 import { syncProducts } from "@/lib/parasut/products";
+import { expireContracts } from "@/lib/contracts/expire";
 import { pushOfferStatus, pushQuoteOffer } from "@/lib/parasut/offers";
 import { getAccessToken, getConnection } from "@/lib/parasut/tokens";
 import { recordSyncError } from "@/lib/sync-errors";
@@ -96,6 +97,13 @@ export async function registerWorkers(boss: PgBoss) {
   });
   // Ürünler günde 3 kez (kota dostu); ekrandan elle de başlatılabilir.
   await boss.schedule(QUEUES.syncProducts, "0 8,13,18 * * *", {}, { tz: "Europe/Istanbul" });
+
+  // Süresi dolan sözleşmeler (CRM içi, Paraşüt'e dokunmaz)
+  await boss.work(QUEUES.expireContracts, async () => {
+    const n = await expireContracts();
+    if (n) console.log(`[contracts] ${n} sözleşmenin süresi doldu`);
+  });
+  await boss.schedule(QUEUES.expireContracts, "15 1 * * *", {}, { tz: "Europe/Istanbul" });
 
   // Refresh token 30 gün kullanılmazsa düşer: her gün bir kez yenileyerek canlı tut.
   await boss.work(QUEUES.tokenKeepalive, async () => {

@@ -80,6 +80,7 @@ Worker çalışmazsa Paraşüt işleri kuyrukta bekler. Web tarafı çalışmaya
 | `PARASUT_RATE_LIMIT_PER_10S` | 10 saniyedeki istek sınırı (Temel paket: 10) |
 | `PARASUT_WRITES_ENABLED` | `"true"` olmadıkça Paraşüt'e yazılmaz |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | İsteğe bağlı. Seed'in oluşturacağı yönetici. Şifre boşsa rastgele üretilir |
+| `FILE_STORAGE_DIR` | Yüklenen belgelerin (imzalı sözleşme vb.) klasörü. Varsayılan `./storage`. **Yedeklemeye dahil edin** |
 | `SEED_SAMPLE_DATA` | `"false"` ise seed yalnızca rolleri ve yöneticiyi oluşturur (canlı için) |
 
 `.env` dosyası git'e gönderilmez.
@@ -132,7 +133,7 @@ Notlar:
 1. ✅ Müşteriler + Paraşüt bağlantısı
 2. ✅ Ürün senkronu
 3. 🔶 Teklifler (hazır; "Faturala" ve "Gönder" 5. adımda)
-4. Sözleşmeler
+4. ✅ Sözleşmeler
 5. Fatura aktarımı
 6. Geri okuma ve Dashboard
 7. Destek talepleri (NOC, SOC, sistem destek, network destek)
@@ -183,3 +184,23 @@ Teklif CRM'de doğar. "Gönderildi olarak işaretle" denince o sürüm dondurulu
 
 Test firmasında doğrulanacaklar: teklif kopyasının Paraşüt'te doğru göründüğü, revizyonda (PUT)
 kalemlerin çoğalmadan yenilendiği.
+
+## Adım 4: Sözleşmeler nasıl test edilir
+
+Sözleşmeler yalnızca CRM'dedir; Paraşüt'e bir şey gönderilmez. Taksitlerin faturalanması 5. adımdadır.
+
+1. **Ayarlar > Sözleşme şablonları**: beş başlangıç türü hazırdır (veri merkezi, KVKK, NDA, personel, sistem destek).
+   `npm run db:seed` her tür için bir **iskelet** şablon ekler; hukuki metin içermez. Kendi metninizi yapıştırıp
+   sağdaki listeden `{{musteri_unvan}}` gibi değişkenleri ekleyin. Şablon değişince sürümü artar,
+   hazırlanmış sözleşmeler etkilenmez. Yeni tür ekranda eklenebilir.
+2. **Sözleşmeler > Yeni sözleşme** (ya da kabul edilmiş teklifte **Sözleşme hazırla**): tür, şablon, karşı taraf
+   (müşteri ya da çalışan), süre, tutar ve ödeme planı seçin. Kaydedince `SZL-YYYY-0001` numarası verilir,
+   metin şablondan dolar ve ödeme planı (aylık / 3 aylık / yıllık / tek seferlik) oluşur.
+3. Metinde `[eksik: …]` kalan alanlar varsa sözleşme imzaya gönderilemez ve imzalandı yapılamaz.
+   **Düzenle** ekranında metni tamamlayın. Şirket bilgileri boşsa (`sirket_adres` vb.) önce **Şirket bilgileri**ni doldurun.
+4. **İmzaya gönderildi → İmzalandı**, imzalı PDF'i **Belgeler** bölümünden yükleyin. **PDF** taslakta "TASLAK" filigranlıdır.
+5. **Feshet**: fesih tarihinden sonraki faturalanmamış taksitler iptal edilir.
+6. Bitişine "uyarı günü"nden az kalan sözleşmeler Özet ekranında ve **90 gün içinde bitecekler** listesinde görünür.
+   Otomatik yenilenmeyen sözleşmeler bitiş tarihinden sonraki gece "Süresi doldu" olur (worker gerekir).
+7. Çalışanlarla yapılan sözleşmeleri (personel, çalışan NDA'sı) yalnızca "Çalışan sözleşmeleri" yetkisi olanlar
+   (varsayılan: Yönetici) görür. Satış yalnızca kendi sözleşmelerini görür.

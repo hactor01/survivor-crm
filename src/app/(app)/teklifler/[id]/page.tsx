@@ -145,6 +145,9 @@ export default async function QuoteDetail(props: PageProps<"/teklifler/[id]">) {
                 </ConfirmSubmit>
               </form>
             )}
+            {q.status === "ACCEPTED" && can(user, "contracts.write") && (
+              <Link className="btn-secondary w-full text-center" href={`/sozlesmeler/yeni?teklif=${q.id}`}>Sözleşme hazırla</Link>
+            )}
             {q.status === "ACCEPTED" && !q.invoicedAt && (
               <p className="rounded bg-zinc-50 p-2 text-xs text-zinc-600">&quot;Faturala&quot; adımı 5. adımda (fatura aktarımı) eklenecek.</p>
             )}
