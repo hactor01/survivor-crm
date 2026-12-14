@@ -21,7 +21,7 @@ const SYNC_MSG: Record<string, string> = {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-3 gap-2 py-1.5 text-sm">
-      <dt className="text-zinc-500">{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="col-span-2">{children || "—"}</dd>
     </div>
   );
@@ -112,14 +112,14 @@ export default async function CustomerDetail(props: PageProps<"/musteriler/[id]"
 
       <section className="card mt-4">
         <h2 className="mb-2 font-semibold">Yetkili kişiler</h2>
-        <ul className="divide-y divide-zinc-100">
+        <ul className="divide-y divide-border">
           {c.contactPersons.map((p) => (
             <ContactPersonRow key={p.id} customerId={c.id} person={p} canEdit={canEdit} />
           ))}
-          {c.contactPersons.length === 0 && <li className="py-3 text-sm text-zinc-500">Henüz yetkili kişi yok.</li>}
+          {c.contactPersons.length === 0 && <li className="py-3 text-sm text-muted-foreground">Henüz yetkili kişi yok.</li>}
         </ul>
         {canEdit && (
-          <div className="mt-4 border-t border-zinc-100 pt-4">
+          <div className="mt-4 border-t border-border pt-4">
             <p className="mb-2 text-sm font-medium">Yeni yetkili ekle</p>
             <ContactPersonForm customerId={c.id} />
           </div>
@@ -131,14 +131,14 @@ export default async function CustomerDetail(props: PageProps<"/musteriler/[id]"
         <p className="text-sm">
           Açık rıza: {c.kvkkConsent ? <Badge tone="green">Var · {formatDate(c.kvkkConsentAt)}</Badge> : <Badge tone="amber">Yok</Badge>}
         </p>
-        {c.kvkkConsentText && <p className="mt-2 text-xs text-zinc-600">{c.kvkkConsentText}</p>}
+        {c.kvkkConsentText && <p className="mt-2 text-xs text-muted-foreground">{c.kvkkConsentText}</p>}
         {c.deletionRequests.length > 0 && (
           <ul className="mt-3 text-sm">
             {c.deletionRequests.map((r) => (
               <li key={r.id}>
                 Silme talebi {formatDate(r.createdAt)} ·{" "}
                 {r.status === "PENDING" ? <Badge tone="amber">Bekliyor</Badge> : r.status === "COMPLETED" ? <Badge tone="green">Uygulandı</Badge> : <Badge>Reddedildi</Badge>}
-                {r.reason && <span className="ml-2 text-zinc-500">{r.reason}</span>}
+                {r.reason && <span className="ml-2 text-muted-foreground">{r.reason}</span>}
               </li>
             ))}
           </ul>
@@ -156,7 +156,7 @@ export default async function CustomerDetail(props: PageProps<"/musteriler/[id]"
       {history.length > 0 && (
         <section className="card mt-4">
           <h2 className="mb-2 font-semibold">Son değişiklikler</h2>
-          <ul className="space-y-1 text-xs text-zinc-600">
+          <ul className="space-y-1 text-xs text-muted-foreground">
             {history.map((h) => (
               <li key={h.id.toString()}>
                 {formatDateTime(h.createdAt)} · <span className="font-mono">{h.action}</span>

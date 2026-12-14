@@ -17,7 +17,7 @@ import { getInvoiceSettings } from "@/lib/invoices/service";
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-3 gap-2 py-1 text-sm">
-      <dt className="text-zinc-500">{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="col-span-2">{children || "—"}</dd>
     </div>
   );
@@ -70,12 +70,12 @@ export default async function ContractDetail(props: PageProps<"/sozlesmeler/[id]
 
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="card lg:col-span-2">
-          <div className="mb-2 flex items-center gap-2"><ContractStatusBadge status={c.status} /><span className="text-sm text-zinc-500">{c.title}</span></div>
+          <div className="mb-2 flex items-center gap-2"><ContractStatusBadge status={c.status} /><span className="text-sm text-muted-foreground">{c.title}</span></div>
           <dl>
             <Row label="Karşı taraf">
-              {c.customer ? <Link className="text-sky-700 underline" href={`/musteriler/${c.customer.id}`}>{c.customer.title}</Link> : c.employee ? `${c.employee.name} (çalışan)` : null}
+              {c.customer ? <Link className="link" href={`/musteriler/${c.customer.id}`}>{c.customer.title}</Link> : c.employee ? `${c.employee.name} (çalışan)` : null}
             </Row>
-            <Row label="İlgili teklif">{c.quote && <Link className="text-sky-700 underline" href={`/teklifler/${c.quote.id}`}>{c.quote.number} · {c.quote.title}</Link>}</Row>
+            <Row label="İlgili teklif">{c.quote && <Link className="link" href={`/teklifler/${c.quote.id}`}>{c.quote.number} · {c.quote.title}</Link>}</Row>
             <Row label="Süre">{`${formatDate(c.startDate)} – ${formatDate(c.endDate)}${c.autoRenew ? " · otomatik yenilenir" : ""}`}</Row>
             <Row label="Tutar">{c.amount != null ? `${formatMoney(c.amount, c.currency)} + KDV %${Number(c.vatRate)} · ${PERIOD_LABELS[c.billingPeriod]}` : null}</Row>
             <Row label="İmza tarihi">{c.signedAt ? formatDate(c.signedAt) : null}</Row>
@@ -85,7 +85,7 @@ export default async function ContractDetail(props: PageProps<"/sozlesmeler/[id]
           </dl>
           <details className="mt-4">
             <summary className="cursor-pointer text-sm font-medium">Sözleşme metni</summary>
-            <pre className="mt-2 max-h-[32rem] overflow-auto whitespace-pre-wrap rounded bg-zinc-50 p-3 text-xs">{c.body || "Metin henüz yok."}</pre>
+            <pre className="mt-2 max-h-[32rem] overflow-auto whitespace-pre-wrap rounded bg-muted/50 p-3 text-xs">{c.body || "Metin henüz yok."}</pre>
           </details>
         </section>
 
@@ -131,15 +131,15 @@ export default async function ContractDetail(props: PageProps<"/sozlesmeler/[id]
 
           <section className="card space-y-2 text-sm">
             <h2 className="font-semibold">Belgeler</h2>
-            {files.length === 0 && <p className="text-zinc-500">Henüz belge yok.</p>}
+            {files.length === 0 && <p className="text-muted-foreground">Henüz belge yok.</p>}
             {files.map((f) => (
               <div key={f.id} className="flex items-center justify-between gap-2">
-                <a className="truncate text-sky-700 underline" href={`/dosyalar/${f.id}`} target="_blank" rel="noopener">{f.name}</a>
-                <span className="whitespace-nowrap text-xs text-zinc-500">{f.kind === "signed" ? "İmzalı · " : ""}{formatDate(f.createdAt)}</span>
+                <a className="link truncate" href={`/dosyalar/${f.id}`} target="_blank" rel="noopener">{f.name}</a>
+                <span className="whitespace-nowrap text-xs text-muted-foreground">{f.kind === "signed" ? "İmzalı · " : ""}{formatDate(f.createdAt)}</span>
               </div>
             ))}
             {can(user, "contracts.write") && (
-              <form action={uploadContractFileAction.bind(null, c.id)} className="space-y-2 border-t border-zinc-200 pt-2">
+              <form action={uploadContractFileAction.bind(null, c.id)} className="space-y-2 border-t border-border pt-2">
                 <input type="file" name="file" accept="application/pdf,image/png,image/jpeg,.docx" className="text-xs" required />
                 <div className="flex items-center gap-2">
                   <select name="kind" className="input" defaultValue="signed">
@@ -181,14 +181,14 @@ export default async function ContractDetail(props: PageProps<"/sozlesmeler/[id]
               ))}
             </tbody>
           </table>
-          <p className="p-4 text-xs text-zinc-500">Faturala, Paraşüt&apos;te satış faturası oluşturur; Gönder, faturayı e-Fatura / e-Arşiv olarak resmileştirir.</p>
+          <p className="p-4 text-xs text-muted-foreground">Faturala, Paraşüt&apos;te satış faturası oluşturur; Gönder, faturayı e-Fatura / e-Arşiv olarak resmileştirir.</p>
         </section>
       )}
 
       {history.length > 0 && (
         <section className="card">
           <h2 className="mb-2 font-semibold">Son değişiklikler</h2>
-          <ul className="space-y-1 text-xs text-zinc-600">
+          <ul className="space-y-1 text-xs text-muted-foreground">
             {history.map((h) => <li key={String(h.id)}>{formatDateTime(h.createdAt)} · <code>{h.action}</code></li>)}
           </ul>
         </section>

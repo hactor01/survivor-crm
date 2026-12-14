@@ -48,16 +48,16 @@ export function TemplateForm({
         <div className="card">
           <label className="label" htmlFor="body">Şablon metni</label>
           <textarea id="body" name="body" ref={ref} className="input min-h-[32rem] font-mono text-xs" defaultValue={initial.body} required />
-          <p className="mt-1 text-xs text-zinc-500">&quot;# &quot; ile başlayan satırlar PDF&apos;te kalın başlık olur. Değişkenler sağdaki listeden eklenir.</p>
+          <p className="mt-1 text-xs text-muted-foreground">&quot;# &quot; ile başlayan satırlar PDF&apos;te kalın başlık olur. Değişkenler sağdaki listeden eklenir.</p>
         </div>
         <button className="btn" disabled={pending}>{pending ? "Kaydediliyor…" : "Kaydet"}</button>
       </div>
       <aside className="card h-fit space-y-1 text-xs">
         <h2 className="mb-2 text-sm font-semibold">Değişkenler</h2>
         {Object.entries(TEMPLATE_VARIABLES).map(([k, label]) => (
-          <button key={k} type="button" onClick={() => insert(k)} className="block w-full rounded px-2 py-1 text-left hover:bg-zinc-100">
+          <button key={k} type="button" onClick={() => insert(k)} className="block w-full rounded px-2 py-1 text-left hover:bg-muted">
             <code>{`{{${k}}}`}</code>
-            <div className="text-zinc-500">{label}</div>
+            <div className="text-muted-foreground">{label}</div>
           </button>
         ))}
       </aside>

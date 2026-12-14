@@ -23,34 +23,23 @@ const short = (v: number) =>
 const inTl = (q: { grandTotal: { toString(): string }; currency: string; exchangeRate: { toString(): string } | null }) =>
   Number(q.grandTotal.toString()) * (q.currency === "TRL" ? 1 : Number(q.exchangeRate?.toString() ?? 0));
 
-const TONES = {
-  indigo: "from-indigo-500 to-indigo-600 shadow-indigo-200",
-  sky: "from-sky-400 to-sky-600 shadow-sky-200",
-  emerald: "from-emerald-400 to-emerald-600 shadow-emerald-200",
-  amber: "from-amber-400 to-orange-500 shadow-amber-200",
-  rose: "from-rose-400 to-rose-600 shadow-rose-200",
-  slate: "from-slate-400 to-slate-600 shadow-slate-200",
-} as const;
-
-function Stat({ href, icon, tone, label, value, sub }: { href?: string; icon: IconName; tone: keyof typeof TONES; label: string; value: string; sub?: string }) {
+function Stat({ href, icon, label, value, sub }: { href?: string; icon: IconName; label: string; value: string; sub?: string }) {
   const body = (
-    <div className="flex items-start gap-4">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-lg ${TONES[tone]}`}>
-        <Icon name={icon} className="h-5 w-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="mt-0.5 truncate text-2xl font-bold tracking-tight text-slate-900">{value}</p>
-        {sub && <p className="mt-0.5 truncate text-xs text-slate-500">{sub}</p>}
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <p className="line-clamp-2 text-xs font-medium text-muted-foreground md:text-sm">{label}</p>
+        <Icon name={icon} className="h-4 w-4 text-muted-foreground" />
       </div>
-    </div>
+      <p className="mt-2 truncate text-xl font-semibold md:text-2xl tracking-tight tabular-nums text-foreground">{value}</p>
+      {sub && <p className="mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
+    </>
   );
   return href ? (
-    <Link href={href} className="card transition hover:-translate-y-0.5 hover:shadow-md">
+    <Link href={href} className="card block p-4 transition-colors hover:bg-muted/40 md:p-5">
       {body}
     </Link>
   ) : (
-    <div className="card">{body}</div>
+    <div className="card p-4 md:p-5">{body}</div>
   );
 }
 
@@ -111,38 +100,35 @@ export default async function Dashboard(props: PageProps<"/">) {
 
   return (
     <div className="space-y-6">
-      {/* Karşılama şeridi */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-sky-500 p-6 text-white shadow-lg shadow-indigo-200 md:p-8">
-        <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" aria-hidden />
-        <div className="absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-white/10" aria-hidden />
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm text-indigo-100">{formatDate(now)}</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">
-              {greeting}, {user.name.split(" ")[0]}
-            </h1>
-            <p className="mt-1 text-sm text-indigo-100">
-              Paraşüt: {conn ? `bağlı · son yenileme ${formatDateTime(conn.refreshedAt)}` : "bağlı değil"}
-              {conn && !env().PARASUT_WRITES_ENABLED && " · yazma kapalı"}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {can(user, "customers.write") && (
-              <Link href="/musteriler/yeni" className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-2 text-sm font-medium backdrop-blur transition hover:bg-white/25">
-                <Icon name="plus" /> Müşteri
-              </Link>
-            )}
-            {can(user, "quotes.write") && (
-              <Link href="/teklifler/yeni" className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow transition hover:bg-indigo-50">
-                <Icon name="plus" /> Teklif
-              </Link>
-            )}
-            {can(user, "contracts.write") && (
-              <Link href="/sozlesmeler/yeni" className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-2 text-sm font-medium backdrop-blur transition hover:bg-white/25">
-                <Icon name="plus" /> Sözleşme
-              </Link>
-            )}
-          </div>
+      {/* Başlık */}
+      <section className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">{formatDate(now)}</p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground">
+            {greeting}, {user.name.split(" ")[0]}
+          </h1>
+          <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+            <span className={`h-2 w-2 rounded-full ${conn ? "bg-emerald-500" : "bg-zinc-300"}`} aria-hidden />
+            Paraşüt {conn ? `bağlı · son yenileme ${formatDateTime(conn.refreshedAt)}` : "bağlı değil"}
+            {conn && !env().PARASUT_WRITES_ENABLED && " · yazma kapalı"}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {can(user, "customers.write") && (
+            <Link href="/musteriler/yeni" className="btn-secondary">
+              <Icon name="plus" /> Müşteri
+            </Link>
+          )}
+          {can(user, "contracts.write") && (
+            <Link href="/sozlesmeler/yeni" className="btn-secondary">
+              <Icon name="plus" /> Sözleşme
+            </Link>
+          )}
+          {can(user, "quotes.write") && (
+            <Link href="/teklifler/yeni" className="btn">
+              <Icon name="plus" /> Yeni teklif
+            </Link>
+          )}
         </div>
       </section>
 
@@ -159,22 +145,22 @@ export default async function Dashboard(props: PageProps<"/">) {
       )}
 
       {/* Özet kartları */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {canSeeCustomers && <Stat href="/musteriler" icon="users" tone="indigo" label="Aktif müşteri" value={customerCount.toLocaleString("tr-TR")} />}
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        {canSeeCustomers && <Stat href="/musteriler" icon="users" label="Aktif müşteri" value={customerCount.toLocaleString("tr-TR")} />}
         {canSeeQuotes && (
-          <Stat href="/teklifler?durum=SENT" icon="doc" tone="sky" label="Açık teklifler" value={short(openTotal)} sub={`${open.length} teklif (taslak + gönderilen)`} />
+          <Stat href="/teklifler?durum=SENT" icon="doc" label="Açık teklifler" value={short(openTotal)} sub={`${open.length} teklif (taslak + gönderilen)`} />
         )}
         {canSeeQuotes && (
           <Stat
             href="/teklifler?durum=ACCEPTED"
             icon="trend"
-            tone="emerald"
+           
             label="Bu ay kazanılan"
             value={short(wonThisMonth.reduce((s, q) => s + inTl(q), 0))}
             sub={winRate === null ? `${wonThisMonth.length} teklif` : `${wonThisMonth.length} teklif · kazanma oranı %${winRate}`}
           />
         )}
-        {seesContracts && <Stat icon="calendar" tone="amber" label="30 gün içinde faturalanacak" value={short(upcomingTotal)} sub={`${upcoming.length} taksit`} />}
+        {seesContracts && <Stat icon="calendar" label="30 gün içinde faturalanacak" value={short(upcomingTotal)} sub={`${upcoming.length} taksit`} />}
       </div>
 
       {/* Grafikler */}
@@ -182,15 +168,15 @@ export default async function Dashboard(props: PageProps<"/">) {
         <div className="grid gap-4 lg:grid-cols-3">
           <section className="card lg:col-span-2">
             <div className="mb-4 flex items-baseline justify-between gap-2">
-              <h2 className="font-semibold text-slate-900">Aylık teklif tutarı</h2>
-              <span className="text-xs text-slate-500">Son 6 ay · TL (dövizliler teklif kuruyla)</span>
+              <h2 className="font-semibold text-foreground">Aylık teklif tutarı</h2>
+              <span className="text-xs text-muted-foreground">Son 6 ay · TL (dövizliler teklif kuruyla)</span>
             </div>
             <ColumnChart data={monthly} format={short} />
           </section>
           <section className="card">
             <div className="mb-4 flex items-baseline justify-between gap-2">
-              <h2 className="font-semibold text-slate-900">Teklif durumları</h2>
-              <Link href="/teklifler" className="text-xs font-medium text-indigo-600 hover:underline">Tümü</Link>
+              <h2 className="font-semibold text-foreground">Teklif durumları</h2>
+              <Link href="/teklifler" className="text-xs font-medium text-muted-foreground hover:text-foreground">Tümü</Link>
             </div>
             <BarList data={byStatus} />
           </section>
@@ -201,20 +187,20 @@ export default async function Dashboard(props: PageProps<"/">) {
       {seesContracts && (
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="card">
-            <h2 className="mb-3 font-semibold text-slate-900">Yaklaşan taksitler</h2>
+            <h2 className="mb-3 font-semibold text-foreground">Yaklaşan taksitler</h2>
             {upcoming.length === 0 ? (
-              <p className="text-sm text-slate-500">Önümüzdeki 30 günde faturalanacak taksit yok.</p>
+              <p className="text-sm text-muted-foreground">Önümüzdeki 30 günde faturalanacak taksit yok.</p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-border">
                 {upcoming.map((i) => (
                   <li key={i.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                     <Link href={`/sozlesmeler/${i.contract.id}`} className="min-w-0">
-                      <span className="block truncate font-medium text-slate-800 hover:text-indigo-600">{i.contract.customer?.title ?? i.contract.number}</span>
-                      <span className="block truncate text-xs text-slate-500">{i.contract.number} · {i.description}</span>
+                      <span className="block truncate font-medium text-foreground hover:underline">{i.contract.customer?.title ?? i.contract.number}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{i.contract.number} · {i.description}</span>
                     </Link>
                     <span className="shrink-0 text-right">
                       <span className="block font-semibold tabular-nums">{formatMoney(i.amount, i.currency)}</span>
-                      <span className={`block text-xs ${i.dueDate < now ? "text-rose-600" : "text-slate-500"}`}>{formatDate(i.dueDate)}</span>
+                      <span className={`block text-xs ${i.dueDate < now ? "text-red-600" : "text-muted-foreground"}`}>{formatDate(i.dueDate)}</span>
                     </span>
                   </li>
                 ))}
@@ -222,19 +208,19 @@ export default async function Dashboard(props: PageProps<"/">) {
             )}
           </section>
           <section className="card">
-            <h2 className="mb-3 font-semibold text-slate-900">Bitişi yaklaşan sözleşmeler</h2>
+            <h2 className="mb-3 font-semibold text-foreground">Bitişi yaklaşan sözleşmeler</h2>
             {expiring.length === 0 ? (
-              <p className="text-sm text-slate-500">Yakında biten sözleşme yok.</p>
+              <p className="text-sm text-muted-foreground">Yakında biten sözleşme yok.</p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-border">
                 {expiring.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                     <Link href={`/sozlesmeler/${c.id}`} className="min-w-0">
-                      <span className="block truncate font-medium text-slate-800 hover:text-indigo-600">{c.customer?.title ?? c.employee?.name}</span>
-                      <span className="block truncate text-xs text-slate-500">{c.number} · {c.title}</span>
+                      <span className="block truncate font-medium text-foreground hover:underline">{c.customer?.title ?? c.employee?.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{c.number} · {c.title}</span>
                     </Link>
-                    <span className="shrink-0 text-right text-xs text-slate-500">
-                      <span className="block font-medium text-slate-700">{formatDate(c.endDate)}</span>
+                    <span className="shrink-0 text-right text-xs text-muted-foreground">
+                      <span className="block font-medium text-foreground">{formatDate(c.endDate)}</span>
                       {c.autoRenew ? "otomatik yenilenir" : "yenileme yok"}
                     </span>
                   </li>

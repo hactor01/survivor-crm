@@ -74,17 +74,17 @@ export default async function UsersPage() {
 
       <section className="card space-y-4">
         <h2 className="font-semibold">Rol yetkileri</h2>
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-muted-foreground">
           Her rolün yapabileceklerini buradan değiştirebilirsiniz. Yeni kişi eklendiğinde yalnızca rolünü seçmek yeterlidir.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           {roles.map((r) => {
             const set = new Set(r.permissions.map((p) => p.permission));
             return (
-              <form key={r.id} action={updateRolePermissionsAction.bind(null, r.id)} className="rounded-md border border-zinc-200 p-3">
+              <form key={r.id} action={updateRolePermissionsAction.bind(null, r.id)} className="rounded-md border border-border p-3">
                 <div className="mb-2 flex items-center justify-between">
                   <h3 className="font-medium">{r.name}</h3>
-                  <span className="text-xs text-zinc-500">{r._count.users} kullanıcı</span>
+                  <span className="text-xs text-muted-foreground">{r._count.users} kullanıcı</span>
                 </div>
                 <div className="grid gap-1">
                   {ALL_PERMISSIONS.map((p) => (

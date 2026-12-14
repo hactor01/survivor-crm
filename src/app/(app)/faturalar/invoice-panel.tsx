@@ -26,7 +26,7 @@ export function InvoiceStatus({ r }: { r: Req }) {
 export function InvoicePanel({ r, user, back, sendEnabled }: { r: Req; user: CurrentUser; back: string; sendEnabled: boolean }) {
   return (
     <div className="space-y-2 text-sm">
-      <div className="flex items-center gap-2"><InvoiceStatus r={r} /><span className="text-xs text-zinc-500">{formatDateTime(r.updatedAt)}</span></div>
+      <div className="flex items-center gap-2"><InvoiceStatus r={r} /><span className="text-xs text-muted-foreground">{formatDateTime(r.updatedAt)}</span></div>
       <p>Fatura tarihi: {formatDate(r.issueDate)}</p>
       {r.parasutInvoiceId && <p>Paraşüt fatura: #{r.parasutInvoiceId}{r.invoiceNo ? ` · No ${r.invoiceNo}` : ""}</p>}
       {r.eDocKind && <p>{r.eDocKind === "E_INVOICE" ? "e-Fatura" : "e-Arşiv"}</p>}
@@ -38,7 +38,7 @@ export function InvoicePanel({ r, user, back, sendEnabled }: { r: Req; user: Cur
           </ConfirmSubmit>
         </form>
       )}
-      {r.status === "CREATED" && can(user, "invoices.send") && !sendEnabled && <p className="text-xs text-zinc-500">Gönderim Paraşüt&apos;ten yapılıyor (ayarlardan kapalı).</p>}
+      {r.status === "CREATED" && can(user, "invoices.send") && !sendEnabled && <p className="text-xs text-muted-foreground">Gönderim Paraşüt&apos;ten yapılıyor (ayarlardan kapalı).</p>}
       {r.status === "ERROR" && can(user, "invoices.create") && (
         <form action={retryInvoiceAction.bind(null, r.id, back)}>
           <SubmitButton className="btn-secondary w-full">Yeniden dene</SubmitButton>

@@ -59,9 +59,9 @@ export default async function SyncErrorsPage(props: PageProps<"/ayarlar/senkron-
                   <td className="whitespace-nowrap">{JOB_LABELS[e.jobType] ?? e.jobType}</td>
                   <td>
                     {e.entityType === "customer" ? (
-                      <a className="text-sky-700 underline" href={`/musteriler/${e.entityId}`}>Müşteri</a>
+                      <a className="link" href={`/musteriler/${e.entityId}`}>Müşteri</a>
                     ) : e.entityType === "quote" ? (
-                      <a className="text-sky-700 underline" href={`/teklifler/${e.entityId}`}>Teklif</a>
+                      <a className="link" href={`/teklifler/${e.entityId}`}>Teklif</a>
                     ) : (
                       e.entityType
                     )}
@@ -109,7 +109,7 @@ export default async function SyncErrorsPage(props: PageProps<"/ayarlar/senkron-
               </tr>
             ))}
             {recentLogs.length === 0 && (
-              <tr><td colSpan={4} className="text-zinc-500">Henüz istek yok.</td></tr>
+              <tr><td colSpan={4} className="text-muted-foreground">Henüz istek yok.</td></tr>
             )}
           </tbody>
         </table>

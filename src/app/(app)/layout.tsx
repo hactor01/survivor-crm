@@ -84,8 +84,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ]);
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <SideNav main={main} bottom={bottom} userLine={`${user.name} · ${user.roleName}`} logout={logout} />
-      <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
+      <SideNav main={main} bottom={bottom} userName={user.name} userRole={user.roleName} logout={logout} />
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-8">{children}</div>
+      </main>
     </div>
   );
 }

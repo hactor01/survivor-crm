@@ -51,7 +51,7 @@ export default async function KvkkPage() {
                 const [label, tone] = STATUS[r.status];
                 return (
                   <tr key={r.id}>
-                    <td><a className="text-sky-700 underline" href={`/musteriler/${r.customer.id}`}>{r.customer.title}</a></td>
+                    <td><a className="link" href={`/musteriler/${r.customer.id}`}>{r.customer.title}</a></td>
                     <td>{users.get(r.requestedById) ?? "—"}</td>
                     <td className="max-w-xs text-sm">{r.reason ?? "—"}</td>
                     <td className="whitespace-nowrap">{formatDateTime(r.createdAt)}</td>

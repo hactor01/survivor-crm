@@ -22,7 +22,7 @@ export function ContactPersonRow({ customerId, person, canEdit }: { customerId: 
     return (
       <li className="py-3">
         <ContactPersonForm customerId={customerId} person={person} onDone={() => setEditing(false)} />
-        <button className="mt-2 text-xs text-zinc-500 hover:underline" onClick={() => setEditing(false)}>Vazgeç</button>
+        <button className="mt-2 text-xs text-muted-foreground hover:underline" onClick={() => setEditing(false)}>Vazgeç</button>
       </li>
     );
   }
@@ -30,9 +30,9 @@ export function ContactPersonRow({ customerId, person, canEdit }: { customerId: 
     <li className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
       <div>
         <span className="font-medium">{person.name}</span>
-        {person.isPrimary && <span className="ml-2 rounded bg-zinc-100 px-1.5 text-xs">Birincil</span>}
-        {person.title && <span className="ml-2 text-zinc-500">{person.title}</span>}
-        <div className="text-zinc-600">{[person.email, person.phone].filter(Boolean).join(" · ") || "—"}</div>
+        {person.isPrimary && <span className="ml-2 rounded bg-muted px-1.5 text-xs">Birincil</span>}
+        {person.title && <span className="ml-2 text-muted-foreground">{person.title}</span>}
+        <div className="text-muted-foreground">{[person.email, person.phone].filter(Boolean).join(" · ") || "—"}</div>
       </div>
       {canEdit && (
         <div className="flex gap-2">
