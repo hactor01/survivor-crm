@@ -190,7 +190,7 @@ export function ContractForm({ contractId, initial, options }: { contractId: str
         <section className="card">
           <label className="label" htmlFor="body">Sözleşme metni</label>
           <textarea id="body" name="body" className="input min-h-[28rem] font-mono text-xs" value={v.body ?? ""} onChange={(e) => set("body", e.target.value)} />
-          <p className="mt-1 text-xs text-zinc-500">[eksik: …] ile işaretli yerler doldurulmadan sözleşme imzaya gönderilemez.</p>
+          <p className="mt-1 text-xs text-muted-foreground">[eksik: …] ile işaretli yerler doldurulmadan sözleşme imzaya gönderilemez.</p>
         </section>
       )}
 

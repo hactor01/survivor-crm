@@ -63,7 +63,7 @@ export default async function AuditPage(props: PageProps<"/ayarlar/kayitlar">) {
                 <td>{r.userId ? users.get(r.userId) ?? "—" : "Sistem"}</td>
                 <td className="whitespace-nowrap">
                   {r.entity === "customer" ? (
-                    <a className="text-sky-700 underline" href={`/musteriler/${r.entityId}`}>{ENTITY_LABELS[r.entity]}</a>
+                    <a className="link" href={`/musteriler/${r.entityId}`}>{ENTITY_LABELS[r.entity]}</a>
                   ) : (
                     ENTITY_LABELS[r.entity] ?? r.entity
                   )}
@@ -74,7 +74,7 @@ export default async function AuditPage(props: PageProps<"/ayarlar/kayitlar">) {
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={5} className="text-zinc-500">Kayıt yok.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={5} className="text-muted-foreground">Kayıt yok.</td></tr>}
           </tbody>
         </table>
       </div>

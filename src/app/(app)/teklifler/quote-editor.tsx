@@ -191,7 +191,7 @@ export function QuoteEditor({
                 {ratePending ? "…" : "Paraşüt'ten al"}
               </button>
             </div>
-            <p className="mt-1 text-xs text-zinc-500">{v.exchangeRateSource === "parasut" ? "TCMB döviz satış kuru (Paraşüt)" : "Elle girildi"}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{v.exchangeRateSource === "parasut" ? "TCMB döviz satış kuru (Paraşüt)" : "Elle girildi"}</p>
             {err("exchangeRate") && <p className="mt-1 text-xs text-red-700">{err("exchangeRate")}</p>}
           </div>
         )}
@@ -204,7 +204,7 @@ export function QuoteEditor({
           {v.items.map((it, idx) => {
             const r = totals.items[idx];
             return (
-              <div key={idx} className="rounded-md border border-zinc-200 p-3">
+              <div key={idx} className="rounded-md border border-border p-3">
                 <div className="grid gap-2 md:grid-cols-12">
                   <div className="md:col-span-4">
                     <label className="label">Ürün (isteğe bağlı)</label>
@@ -249,7 +249,7 @@ export function QuoteEditor({
                   </div>
                   <div className="md:col-span-3 flex items-end justify-between gap-2">
                     <div className="text-sm">
-                      <div className="text-xs text-zinc-500">Tutar (KDV hariç)</div>
+                      <div className="text-xs text-muted-foreground">Tutar (KDV hariç)</div>
                       <div className="font-medium">{money(r?.net ?? 0)}</div>
                     </div>
                     <div className="flex gap-1">
@@ -270,19 +270,19 @@ export function QuoteEditor({
             );
           })}
         </div>
-        <div className="flex flex-wrap items-start justify-between gap-4 border-t border-zinc-200 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-t border-border p-4">
           <button type="button" className="btn-secondary" onClick={() => setV((s) => ({ ...s, items: [...s.items, emptyItem()] }))}>
             + Kalem ekle
           </button>
           <dl className="grid min-w-64 grid-cols-2 gap-x-6 gap-y-1 text-sm">
-            <dt className="text-zinc-500">Ara toplam</dt><dd className="text-right">{money(totals.grossTotal)}</dd>
-            {totals.discountTotal > 0 && (<><dt className="text-zinc-500">İskonto</dt><dd className="text-right">−{money(totals.discountTotal)}</dd></>)}
+            <dt className="text-muted-foreground">Ara toplam</dt><dd className="text-right">{money(totals.grossTotal)}</dd>
+            {totals.discountTotal > 0 && (<><dt className="text-muted-foreground">İskonto</dt><dd className="text-right">−{money(totals.discountTotal)}</dd></>)}
             {totals.vatBreakdown.map((b) => (
-              <span key={b.rate} className="contents"><dt className="text-zinc-500">KDV %{b.rate}</dt><dd className="text-right">{money(b.vat)}</dd></span>
+              <span key={b.rate} className="contents"><dt className="text-muted-foreground">KDV %{b.rate}</dt><dd className="text-right">{money(b.vat)}</dd></span>
             ))}
             <dt className="font-semibold">Genel toplam</dt><dd className="text-right font-semibold">{money(totals.grandTotal)}</dd>
             {v.currency !== "TRL" && toNum(v.exchangeRate) > 0 && (
-              <><dt className="text-zinc-500">TL karşılığı</dt><dd className="text-right text-zinc-500">{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(totals.grandTotal * toNum(v.exchangeRate))}</dd></>
+              <><dt className="text-muted-foreground">TL karşılığı</dt><dd className="text-right text-muted-foreground">{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(totals.grandTotal * toNum(v.exchangeRate))}</dd></>
             )}
           </dl>
         </div>

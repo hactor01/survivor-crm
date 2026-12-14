@@ -43,15 +43,15 @@ export default async function TemplatesPage(props: PageProps<"/ayarlar/sozlesme-
                 {!t.active && <Badge tone="red">Pasif</Badge>}
               </div>
             </div>
-            <p className="text-xs text-zinc-500">{t._count.contracts} sözleşme</p>
+            <p className="text-xs text-muted-foreground">{t._count.contracts} sözleşme</p>
             <ul className="space-y-1 text-sm">
               {t.templates.map((tp) => (
                 <li key={tp.id} className="flex justify-between">
-                  <Link href={`/ayarlar/sozlesme-sablonlari/${tp.id}`} className="text-sky-700 underline">{tp.name}</Link>
-                  <span className="text-xs text-zinc-500">s{tp.version} · {formatDate(tp.updatedAt)}{tp.active ? "" : " · pasif"}</span>
+                  <Link href={`/ayarlar/sozlesme-sablonlari/${tp.id}`} className="link">{tp.name}</Link>
+                  <span className="text-xs text-muted-foreground">s{tp.version} · {formatDate(tp.updatedAt)}{tp.active ? "" : " · pasif"}</span>
                 </li>
               ))}
-              {t.templates.length === 0 && <li className="text-zinc-500">Şablon yok.</li>}
+              {t.templates.length === 0 && <li className="text-muted-foreground">Şablon yok.</li>}
             </ul>
             <div className="flex gap-2">
               <Link href={`?yeni=1&tur=${t.id}`} className="btn-secondary">Şablon ekle</Link>

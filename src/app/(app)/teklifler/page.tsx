@@ -51,14 +51,14 @@ export default async function QuotesPage(props: PageProps<"/teklifler">) {
           </thead>
           <tbody>
             {items.map((x) => (
-              <tr key={x.id} className="hover:bg-zinc-50">
+              <tr key={x.id} className="hover:bg-muted/50">
                 <td className="whitespace-nowrap font-mono text-xs">
                   <Link href={`/teklifler/${x.id}`} className="hover:underline">{x.number}</Link>
-                  {x.currentRevision > 1 && <span className="ml-1 text-zinc-500">R{x.currentRevision}</span>}
+                  {x.currentRevision > 1 && <span className="ml-1 text-muted-foreground">R{x.currentRevision}</span>}
                 </td>
                 <td>
                   <Link href={`/teklifler/${x.id}`} className="font-medium hover:underline">{x.customer.title}</Link>
-                  <div className="text-xs text-zinc-500">{x.title}</div>
+                  <div className="text-xs text-muted-foreground">{x.title}</div>
                 </td>
                 <td className="whitespace-nowrap">{formatDate(x.issueDate)}</td>
                 <td className="whitespace-nowrap">{formatDate(x.validUntil)}</td>
@@ -67,7 +67,7 @@ export default async function QuotesPage(props: PageProps<"/teklifler">) {
                 <td>{x.owner?.name ?? "—"}</td>
               </tr>
             ))}
-            {items.length === 0 && <tr><td colSpan={7} className="text-zinc-500">Teklif yok.</td></tr>}
+            {items.length === 0 && <tr><td colSpan={7} className="text-muted-foreground">Teklif yok.</td></tr>}
           </tbody>
         </table>
       </div>

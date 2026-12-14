@@ -49,7 +49,7 @@ export default async function ProductsPage(props: PageProps<"/urunler">) {
       />
       {sp.senkron && <Notice tone="ok">Ürün güncellemesi kuyruğa alındı. Worker çalışıyorsa birkaç dakika içinde tamamlanır.</Notice>}
       {sp.hata === "baglanti" && <Notice tone="error">Önce Paraşüt bağlantısını kurun.</Notice>}
-      <p className="mb-4 text-xs text-zinc-500">
+      <p className="mb-4 text-xs text-muted-foreground">
         {summary
           ? `Son güncelleme: ${formatDateTime(summary.finishedAt)} · ${summary.scanned} ürün tarandı, ${summary.created} yeni, ${summary.updated} değişen.`
           : "Ürünler henüz Paraşüt'ten alınmadı."}{" "}
@@ -94,7 +94,7 @@ export default async function ProductsPage(props: PageProps<"/urunler">) {
             ))}
             {items.length === 0 && (
               <tr>
-                <td colSpan={showCost ? 7 : 6} className="text-zinc-500">Kayıt yok.</td>
+                <td colSpan={showCost ? 7 : 6} className="text-muted-foreground">Kayıt yok.</td>
               </tr>
             )}
           </tbody>

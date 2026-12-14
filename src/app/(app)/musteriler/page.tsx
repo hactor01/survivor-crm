@@ -45,10 +45,10 @@ export default async function CustomersPage(props: PageProps<"/musteriler">) {
           </thead>
           <tbody>
             {items.map((c) => (
-              <tr key={c.id} className="hover:bg-zinc-50">
+              <tr key={c.id} className="hover:bg-muted/50">
                 <td>
                   <Link href={`/musteriler/${c.id}`} className="font-medium hover:underline">{c.title}</Link>
-                  {c.shortName && <span className="ml-2 text-xs text-zinc-500">{c.shortName}</span>}
+                  {c.shortName && <span className="ml-2 text-xs text-muted-foreground">{c.shortName}</span>}
                 </td>
                 <td className="font-mono text-xs">{c.taxNumber ?? "—"}</td>
                 <td>{c.city ?? "—"}</td>
@@ -59,7 +59,7 @@ export default async function CustomersPage(props: PageProps<"/musteriler">) {
             ))}
             {items.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-zinc-500">Kayıt bulunamadı.</td>
+                <td colSpan={6} className="py-8 text-center text-muted-foreground">Kayıt bulunamadı.</td>
               </tr>
             )}
           </tbody>
@@ -68,7 +68,7 @@ export default async function CustomersPage(props: PageProps<"/musteriler">) {
       {totalPages > 1 && (
         <div className="mt-4 flex items-center gap-2 text-sm">
           {page > 1 && <Link className="btn-secondary" href={pageHref(page - 1)}>Önceki</Link>}
-          <span className="text-zinc-500">Sayfa {page} / {totalPages}</span>
+          <span className="text-muted-foreground">Sayfa {page} / {totalPages}</span>
           {page < totalPages && <Link className="btn-secondary" href={pageHref(page + 1)}>Sonraki</Link>}
         </div>
       )}

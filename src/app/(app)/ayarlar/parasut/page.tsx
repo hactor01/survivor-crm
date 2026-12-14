@@ -72,7 +72,7 @@ export default async function ParasutSettings(props: PageProps<"/ayarlar/parasut
           </>
         ) : (
           <>
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-muted-foreground">
               Bağlanan Paraşüt kullanıcısında Ayarlar &gt; Kullanıcılar altında &quot;Uygulama Entegrasyonları&quot; yetkisi açık olmalıdır.
               Bu iş için ayrı bir entegrasyon kullanıcısı önerilir.
             </p>
@@ -83,7 +83,7 @@ export default async function ParasutSettings(props: PageProps<"/ayarlar/parasut
 
       <section className="card space-y-3">
         <h2 className="font-semibold">Müşterileri içe aktar</h2>
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-muted-foreground">
           Paraşüt&apos;teki müşteri carilerini CRM&apos;e aktarır. Aynı VKN&apos;li müşteri CRM&apos;de varsa yenisi açılmaz, mevcut kayıt bağlanır.
           Paraşüt&apos;te aynı VKN&apos;li birden fazla cari varsa Senkron Hataları&apos;na düşer. Bu işlem Paraşüt&apos;e hiçbir şey yazmaz.
         </p>

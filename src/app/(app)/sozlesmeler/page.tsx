@@ -72,22 +72,22 @@ export default async function ContractsPage(props: PageProps<"/sozlesmeler">) {
           </thead>
           <tbody>
             {items.map((c) => (
-              <tr key={c.id} className="hover:bg-zinc-50">
+              <tr key={c.id} className="hover:bg-muted/50">
                 <td className="whitespace-nowrap font-mono text-xs"><Link href={`/sozlesmeler/${c.id}`} className="hover:underline">{c.number}</Link></td>
                 <td>
                   <Link href={`/sozlesmeler/${c.id}`} className="font-medium hover:underline">{c.customer?.title ?? c.employee?.name ?? "—"}</Link>
-                  <div className="text-xs text-zinc-500">{c.title}</div>
+                  <div className="text-xs text-muted-foreground">{c.title}</div>
                 </td>
                 <td className="text-sm">{c.type.name}</td>
                 <td className="whitespace-nowrap">{formatDate(c.startDate)}</td>
-                <td className="whitespace-nowrap">{formatDate(c.endDate)}{c.autoRenew && <span className="ml-1 text-xs text-zinc-500">(oto.)</span>}</td>
+                <td className="whitespace-nowrap">{formatDate(c.endDate)}{c.autoRenew && <span className="ml-1 text-xs text-muted-foreground">(oto.)</span>}</td>
                 <td className="whitespace-nowrap text-right">
-                  {c.amount != null ? <>{formatMoney(c.amount, c.currency)} <span className="text-xs text-zinc-500">{PERIOD_LABELS[c.billingPeriod].toLocaleLowerCase("tr")}</span></> : "—"}
+                  {c.amount != null ? <>{formatMoney(c.amount, c.currency)} <span className="text-xs text-muted-foreground">{PERIOD_LABELS[c.billingPeriod].toLocaleLowerCase("tr")}</span></> : "—"}
                 </td>
                 <td><ContractStatusBadge status={c.status} /></td>
               </tr>
             ))}
-            {items.length === 0 && <tr><td colSpan={7} className="text-zinc-500">Sözleşme yok.</td></tr>}
+            {items.length === 0 && <tr><td colSpan={7} className="text-muted-foreground">Sözleşme yok.</td></tr>}
           </tbody>
         </table>
       </div>

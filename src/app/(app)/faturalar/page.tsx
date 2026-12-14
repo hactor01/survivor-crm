@@ -31,12 +31,12 @@ export default async function InvoicesPage(props: PageProps<"/faturalar">) {
             {r.quote ? (
               <Link href={`/teklifler/${r.quote.id}`} className="font-medium hover:underline">
                 {r.quote.customer.title}
-                <div className="text-xs font-normal text-zinc-500">{r.quote.number} · {r.quote.title} · {formatMoney(r.quote.grandTotal, r.quote.currency)}</div>
+                <div className="text-xs font-normal text-muted-foreground">{r.quote.number} · {r.quote.title} · {formatMoney(r.quote.grandTotal, r.quote.currency)}</div>
               </Link>
             ) : r.installment ? (
               <Link href={`/sozlesmeler/${r.installment.contract.id}`} className="font-medium hover:underline">
                 {r.installment.contract.customer?.title}
-                <div className="text-xs font-normal text-zinc-500">
+                <div className="text-xs font-normal text-muted-foreground">
                   {r.installment.contract.number} · {r.installment.description} · {formatMoney(r.installment.amount, r.installment.currency)} + KDV · vade {formatDate(r.installment.dueDate)}
                 </div>
               </Link>
@@ -44,7 +44,7 @@ export default async function InvoicesPage(props: PageProps<"/faturalar">) {
             <InvoicePanel r={r} user={user} back="/faturalar" sendEnabled={settings.sendEnabled} />
           </div>
         ))}
-        {items.length === 0 && <p className="text-sm text-zinc-500">Henüz fatura talebi yok.</p>}
+        {items.length === 0 && <p className="text-sm text-muted-foreground">Henüz fatura talebi yok.</p>}
       </div>
     </div>
   );

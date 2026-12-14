@@ -8,7 +8,7 @@ export default async function LoginPage() {
     <main className="flex min-h-screen items-center justify-center p-6">
       <div className="card w-full max-w-sm">
         <h1 className="mb-1 text-xl font-semibold">Survivor CRM</h1>
-        <p className="mb-6 text-sm text-zinc-500">Devam etmek için giriş yapın.</p>
+        <p className="mb-6 text-sm text-muted-foreground">Devam etmek için giriş yapın.</p>
         <LoginForm />
       </div>
     </main>
